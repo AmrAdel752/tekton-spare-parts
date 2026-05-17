@@ -1,0 +1,49 @@
+.site-footer {
+  transition: background-color 0.28s ease, border-color 0.28s ease;
+}
+
+.site-footer a,
+.site-footer h3,
+.site-footer h4,
+.site-footer p,
+.site-footer input,
+.site-footer button {
+  transition: color 0.24s ease, background-color 0.24s ease, border-color 0.24s ease;
+}
+
+:host-context([data-theme='light']) .site-footer {
+  border-top-color: rgba(15, 31, 55, 0.14);
+  background: radial-gradient(circle at 72% 78%, rgba(208, 14, 35, 0.13), transparent 36%),
+    linear-gradient(180deg, #f8fbff 0%, #ecf2fa 100%);
+}
+
+:host-context([data-theme='light']) .site-footer h3,
+:host-context([data-theme='light']) .site-footer h4 {
+  color: #0f1f37 !important;
+}
+
+:host-context([data-theme='light']) .site-footer p,
+:host-context([data-theme='light']) .site-footer a {
+  color: #4f5f79 !important;
+}
+
+:host-context([data-theme='light']) .site-footer a:hover {
+  color: #12223f !important;
+}
+
+:host-context([data-theme='light']) .site-footer form {
+  border-color: rgba(15, 31, 55, 0.2) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
+}
+
+:host-context([data-theme='light']) .site-footer input {
+  color: #142543 !important;
+}
+
+:host-context([data-theme='light']) .site-footer input::placeholder {
+  color: #7a879d !important;
+}
+
+:host-context([data-theme='light']) .site-footer > div:last-child {
+  border-top-color: rgba(15, 31, 55, 0.12) !important;
+}

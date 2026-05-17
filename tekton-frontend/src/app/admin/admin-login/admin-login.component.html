@@ -1,0 +1,42 @@
+<section class="mx-auto flex w-[92%] max-w-[1140px] justify-center py-12 max-sm:py-8">
+  <div class="w-full max-w-[420px] rounded-[18px] border border-white/15 bg-gradient-to-b from-white/[0.08] to-white/[0.03] p-6 text-white shadow-[0_14px_34px_rgba(0,0,0,0.22)]">
+    <p class="m-0 text-sm uppercase tracking-[0.08em] text-[#f31a33]">Admin Access</p>
+    <h1 class="mb-2 mt-1 text-3xl font-semibold">Sign In</h1>
+    <p class="m-0 text-sm text-[#bfc5d5]">Enter your admin key to access dashboard tools.</p>
+
+    <form class="mt-5 grid gap-4" (ngSubmit)="onSubmit()">
+      <label class="grid gap-1.5 text-sm" for="admin-key">
+        <span class="font-semibold text-[#e9edf6]">Admin Key</span>
+        <input
+          id="admin-key"
+          name="adminKey"
+          type="password"
+          autocomplete="current-password"
+          [(ngModel)]="adminKey"
+          class="rounded-[11px] border border-white/20 bg-[#0e1422] px-3.5 py-2.5 text-[0.95rem] text-[#f5f7fc] outline-none placeholder:text-[#8e97ac] focus:border-[#f31a33] focus:shadow-[0_0_0_2px_rgba(243,26,51,0.2)]"
+          placeholder="Enter admin key"
+        />
+      </label>
+
+      @if (errorMessage) {
+        <p class="m-0 rounded-[10px] border border-[#f31a33]/35 bg-[#f31a33]/10 px-3 py-2 text-sm text-[#ffd8de]">
+          {{ errorMessage }}
+        </p>
+      }
+
+      <button
+        type="submit"
+        class="min-h-11 rounded-[11px] bg-gradient-to-b from-[#f31a33] to-[#b3091a] px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-70"
+        [disabled]="isSubmitting"
+      >
+        {{ isSubmitting ? 'Signing in...' : 'Login as Admin' }}
+      </button>
+    </form>
+
+    <a
+      routerLink="/"
+      class="mt-4 inline-flex text-sm font-semibold text-[#d4daea] transition-colors hover:text-white"
+      >Back to Website</a
+    >
+  </div>
+</section>

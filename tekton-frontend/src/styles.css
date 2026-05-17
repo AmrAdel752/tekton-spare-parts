@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+:root {
+  --app-bg: #05070d;
+  --app-bg-soft: #0b1120;
+  --app-text: #ffffff;
+  --app-text-soft: #c2cada;
+  --app-border: rgba(255, 255, 255, 0.14);
+  --app-card-bg: rgba(255, 255, 255, 0.05);
+  --app-card-bg-strong: rgba(255, 255, 255, 0.1);
+  --app-shadow: 0 10px 24px rgba(5, 10, 20, 0.32);
+  --accent: #d80c1f;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --app-bg: #eff3f9;
+  --app-bg-soft: #f8fbff;
+  --app-text: #0f1c33;
+  --app-text-soft: #53617b;
+  --app-border: rgba(20, 38, 66, 0.16);
+  --app-card-bg: rgba(255, 255, 255, 0.86);
+  --app-card-bg-strong: rgba(255, 255, 255, 0.98);
+  --app-shadow: 0 12px 30px rgba(13, 31, 59, 0.08);
+  --accent: #d00e23;
+  color-scheme: light;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    min-height: 100%;
+    overflow-x: hidden;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
+    background: var(--app-bg);
+    color: var(--app-text);
+    transition: background-color 0.28s ease, color 0.28s ease;
+  }
+
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+
+  main {
+    background: var(--app-bg);
+    color: var(--app-text);
+    transition: background-color 0.28s ease, color 0.28s ease;
+  }
+}
+
+@keyframes brand-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+

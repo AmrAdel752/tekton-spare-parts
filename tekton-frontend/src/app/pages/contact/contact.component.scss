@@ -1,0 +1,26 @@
+.contact-page {
+  transition: color 0.24s ease;
+}
+
+:host-context([data-theme='light']) .contact-page {
+  color: #13233f;
+}
+
+:host-context([data-theme='light']) .contact-page article {
+  border-color: rgba(20, 39, 67, 0.16) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 10px 22px rgba(14, 29, 50, 0.07);
+}
+
+:host-context([data-theme='light']) .contact-page h3 {
+  color: #12223d !important;
+}
+
+:host-context([data-theme='light']) .contact-page p,
+:host-context([data-theme='light']) .contact-page a {
+  color: #5c6d88 !important;
+}
+
+:host-context([data-theme='light']) .contact-page a:hover {
+  color: #132443 !important;
+}

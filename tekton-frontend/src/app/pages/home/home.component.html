@@ -1,0 +1,119 @@
+<section class="home-hero relative min-h-[calc(100vh-84px)] overflow-hidden border-b border-white/10 bg-[#070913] max-[980px]:min-h-[calc(100vh-72px)] max-sm:min-h-[calc(100vh-72px)]">
+  <img
+    src="assets/images/hero.png"
+    alt=""
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-0 h-full w-full object-contain object-right"
+  />
+  <div class="absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(4,10,30,0.9)_0%,rgba(4,10,30,0.83)_30%,rgba(4,10,30,0.6)_52%,rgba(4,10,30,0.24)_72%,rgba(4,10,30,0.08)_100%)] max-sm:bg-[linear-gradient(180deg,rgba(4,10,30,0.9)_0%,rgba(4,10,30,0.8)_50%,rgba(4,10,30,0.5)_100%)]"></div>
+  <div class="absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgba(7,10,18,0.12)_0%,rgba(7,10,18,0.32)_100%)]"></div>
+
+  <div class="relative z-[2] mx-auto flex min-h-[calc(100vh-84px)] w-full max-w-[1460px] items-center px-[clamp(1rem,5.6vw,10rem)] pb-10 pt-8 max-[980px]:min-h-[calc(100vh-72px)] max-[980px]:px-6 max-[980px]:pb-8 max-[980px]:pt-8 max-sm:min-h-[calc(100vh-72px)] max-sm:px-4 max-sm:pb-7 max-sm:pt-7">
+    <div class="max-w-[620px] max-[980px]:max-w-[520px] max-sm:max-w-full">
+      <h1 class="m-0 text-[clamp(2.6rem,4.5vw,5rem)] font-bold leading-[1.03] tracking-[-0.02em] text-[#edf2fb] max-sm:max-w-[330px] max-sm:leading-[1.06]">
+        High-Quality Auto Spare Parts
+      </h1>
+      <p class="mb-8 mt-6 max-w-[610px] text-[clamp(1.05rem,1.35vw,2rem)] leading-[1.38] text-[#e3e9f6] max-[980px]:max-w-[520px] max-sm:mb-6 max-sm:mt-4 max-sm:max-w-full">
+        We provide you with the best original and guaranteed spare parts for your car at the best prices.
+      </p>
+      <a
+        class="inline-flex min-h-[66px] min-w-[214px] items-center justify-center rounded-[16px] bg-gradient-to-b from-[#ff2542] to-[#bb0d1f] px-9 text-[clamp(1.15rem,1.45vw,2rem)] font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 max-sm:min-h-[56px] max-sm:min-w-[180px] max-sm:px-6"
+        routerLink="/products"
+      >
+        Shop Now
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="home-featured border-y border-[#e5e7ee] bg-[#f1f2f6] text-[#121520]">
+  <div class="mx-auto w-[92%] max-w-[1140px] py-10 max-sm:py-8">
+    <div class="mb-6 text-center">
+      <h2 class="m-0 text-[clamp(2rem,3vw,3rem)] font-extrabold">Best Spare Parts</h2>
+      <div class="mt-4 inline-flex overflow-hidden rounded-[7px] border border-[#d8dce6] max-sm:flex max-sm:w-full">
+        <button type="button" class="bg-gradient-to-b from-[#c80e20] to-[#960816] px-5 py-2 text-sm font-semibold text-white max-sm:flex-1 max-sm:px-3">
+          All
+        </button>
+        <button type="button" class="bg-white px-5 py-2 text-sm font-semibold text-[#232838] max-sm:flex-1 max-sm:px-3">Engine</button>
+        <button type="button" class="bg-white px-5 py-2 text-sm font-semibold text-[#232838] max-sm:flex-1 max-sm:px-3">Brakes</button>
+        <button type="button" class="bg-white px-5 py-2 text-sm font-semibold text-[#232838] max-sm:flex-1 max-sm:px-3">Electrical</button>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <p class="m-0 px-0 py-2 text-[#5c6677]">Loading featured products...</p>
+    } @else if (hasError()) {
+      <p class="m-0 px-0 py-2 text-[#5c6677]">Unable to load featured products right now.</p>
+    } @else if (!featuredProducts().length) {
+      <p class="m-0 px-0 py-2 text-[#5c6677]">No featured products available yet.</p>
+    } @else {
+      <div class="mx-auto grid max-w-[1120px] grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        @for (product of featuredProducts(); track product.id) {
+          <app-product-card [product]="product" [compact]="true" />
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section class="home-why bg-[#f7f8fb] py-10 text-[#11131c] max-sm:py-8">
+  <div class="mx-auto w-[92%] max-w-[1140px] text-center">
+    <h2 class="m-0 text-[clamp(2rem,4.1vw,3.2rem)] font-bold">Why Choose TEKTON?</h2>
+    <p class="mb-8 mt-3 text-[#6f7685]">We provide only genuine and reliable spare parts</p>
+
+    <div class="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 lg:grid-cols-4 lg:gap-3">
+      <article class="border border-[#e3e5ec] bg-white/40 p-4 text-left lg:border-0 lg:border-r lg:border-[#e1e5ee] lg:bg-transparent lg:p-3 lg:last:border-r-0">
+        <span class="mb-3 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[#e5e8ef] text-[#dd1024]">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-6 w-6">
+            <path d="M12 3L20 6V12C20 16.8 16.9 20.9 12 22C7.1 20.9 4 16.8 4 12V6L12 3Z" stroke="currentColor" stroke-width="1.8" />
+            <path d="M9 12.2L11.2 14.4L15.4 10.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </span>
+        <h3 class="m-0 text-[1.08rem] font-semibold text-[#131722]">Genuine Products</h3>
+        <p class="mt-2 text-[0.92rem] leading-relaxed text-[#6c7281]">100% original and trusted parts</p>
+      </article>
+
+      <article class="border border-[#e3e5ec] bg-white/40 p-4 text-left lg:border-0 lg:border-r lg:border-[#e1e5ee] lg:bg-transparent lg:p-3 lg:last:border-r-0">
+        <span class="mb-3 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[#e5e8ef] text-[#dd1024]">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-6 w-6">
+            <path d="M12 3L20 6V12C20 16.8 16.9 20.9 12 22C7.1 20.9 4 16.8 4 12V6L12 3Z" stroke="currentColor" stroke-width="1.8" />
+            <path d="M9 12.2L11.2 14.4L15.4 10.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </span>
+        <h3 class="m-0 text-[1.08rem] font-semibold text-[#131722]">Quality Guarantee</h3>
+        <p class="mt-2 text-[0.92rem] leading-relaxed text-[#6c7281]">We offer warranty on all products</p>
+      </article>
+
+      <article class="border border-[#e3e5ec] bg-white/40 p-4 text-left lg:border-0 lg:border-r lg:border-[#e1e5ee] lg:bg-transparent lg:p-3 lg:last:border-r-0">
+        <span class="mb-3 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[#e5e8ef] text-[#dd1024]">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-6 w-6">
+            <path d="M3 14H13L16 17H21V10H16L13 7H3V14Z" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="8" cy="17" r="2" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="18" cy="17" r="2" stroke="currentColor" stroke-width="1.8" />
+          </svg>
+        </span>
+        <h3 class="m-0 text-[1.08rem] font-semibold text-[#131722]">Fast Shipping</h3>
+        <p class="mt-2 text-[0.92rem] leading-relaxed text-[#6c7281]">We deliver across the kingdom</p>
+      </article>
+
+      <article class="border border-[#e3e5ec] bg-white/40 p-4 text-left lg:border-0 lg:bg-transparent lg:p-3">
+        <span class="mb-3 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[#e5e8ef] text-[#dd1024]">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-6 w-6">
+            <path d="M4 12A8 8 0 0 1 20 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M5 12V16.5C5 17.3 5.7 18 6.5 18H8V12H5Z" stroke="currentColor" stroke-width="1.8" />
+            <path d="M19 12V16.5C19 17.3 18.3 18 17.5 18H16V12H19Z" stroke="currentColor" stroke-width="1.8" />
+          </svg>
+        </span>
+        <h3 class="m-0 text-[1.08rem] font-semibold text-[#131722]">24/7 Support</h3>
+        <p class="mt-2 text-[0.92rem] leading-relaxed text-[#6c7281]">Our support team is always ready</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="home-brands bg-[#f7f8fb] pb-11 pt-3 text-[#11131c]">
+  <div class="mx-auto w-[92%] max-w-[1140px]">
+    <h2 class="mb-4 text-center text-[clamp(1.7rem,3.5vw,2.4rem)] font-bold">Trusted Brands</h2>
+    <app-brand-carousel />
+  </div>
+</section>

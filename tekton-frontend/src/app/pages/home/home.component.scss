@@ -1,0 +1,75 @@
+.home-hero,
+.home-featured,
+.home-why,
+.home-brands {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+:host-context([data-theme='light']) .home-hero {
+  border-bottom-color: rgba(15, 31, 55, 0.12);
+  background: #dfe8f7;
+}
+
+:host-context([data-theme='light']) .home-hero > div:nth-of-type(1) {
+  background: linear-gradient(
+    90deg,
+    rgba(241, 246, 255, 0.94) 0%,
+    rgba(241, 246, 255, 0.88) 32%,
+    rgba(241, 246, 255, 0.7) 54%,
+    rgba(241, 246, 255, 0.28) 74%,
+    rgba(241, 246, 255, 0.08) 100%
+  ) !important;
+}
+
+:host-context([data-theme='light']) .home-hero > div:nth-of-type(2) {
+  background: linear-gradient(180deg, rgba(239, 244, 253, 0.2) 0%, rgba(221, 232, 248, 0.55) 100%) !important;
+}
+
+:host-context([data-theme='light']) .home-hero h1 {
+  color: #12243f !important;
+}
+
+:host-context([data-theme='light']) .home-hero p {
+  color: #415371 !important;
+}
+
+:host-context([data-theme='dark']) .home-featured,
+:host-context([data-theme='dark']) .home-why,
+:host-context([data-theme='dark']) .home-brands {
+  background: #0a111f !important;
+  color: #edf2fb !important;
+}
+
+:host-context([data-theme='dark']) .home-featured {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+:host-context([data-theme='dark']) .home-featured h2,
+:host-context([data-theme='dark']) .home-why h2,
+:host-context([data-theme='dark']) .home-brands h2,
+:host-context([data-theme='dark']) .home-why h3 {
+  color: #f0f4fc !important;
+}
+
+:host-context([data-theme='dark']) .home-featured p,
+:host-context([data-theme='dark']) .home-why p {
+  color: #b9c3d7 !important;
+}
+
+:host-context([data-theme='dark']) .home-featured .inline-flex {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+:host-context([data-theme='dark']) .home-featured .inline-flex > button:not(:first-child) {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #e7edfa !important;
+}
+
+:host-context([data-theme='dark']) .home-why article {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+:host-context([data-theme='dark']) .home-why article span {
+  border-color: rgba(255, 255, 255, 0.17) !important;
+}

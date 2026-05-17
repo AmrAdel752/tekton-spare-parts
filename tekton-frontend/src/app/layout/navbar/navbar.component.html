@@ -1,0 +1,153 @@
+<header class="site-navbar relative z-[150] border-b border-white/10 bg-gradient-to-b from-[#090d18] to-[#080c16]">
+  <nav class="site-navbar__inner relative flex min-h-[84px] w-full items-center gap-8 px-4 py-2 lg:px-10 lg:py-0">
+    <a
+      class="h-[52px] w-[220px] shrink-0 overflow-hidden max-[420px]:h-11 max-[420px]:w-[190px]"
+      routerLink="/"
+      aria-label="TEKTON Home"
+    >
+      <img
+        src="assets/images/brands/tekton-logo-no-bg.png"
+        alt="TEKTON logo"
+        class="block h-full w-full bg-transparent object-contain object-left"
+      />
+    </a>
+
+    <button
+      type="button"
+      class="site-navbar__menu-btn ml-auto inline-flex h-9 w-9 flex-col items-center justify-center rounded-lg border border-white/20 bg-white/5 lg:hidden"
+      [attr.aria-expanded]="isMobileMenuOpen"
+      aria-label="Toggle navigation menu"
+      (click)="toggleMobileMenu()"
+    >
+      <span class="block h-0.5 w-[18px] rounded-full bg-[#f0f3fa]"></span>
+      <span class="mt-1 block h-0.5 w-[18px] rounded-full bg-[#f0f3fa]"></span>
+      <span class="mt-1 block h-0.5 w-[18px] rounded-full bg-[#f0f3fa]"></span>
+    </button>
+
+    <div
+      class="site-navbar__panel absolute left-0 right-0 top-[calc(100%+1px)] z-[200] hidden flex-col items-stretch gap-3 border-b border-white/10 bg-[rgba(9,12,20,0.98)] p-4 lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:justify-end lg:gap-4 lg:border-0 lg:bg-transparent lg:p-0"
+      [class.hidden]="!isMobileMenuOpen"
+      [class.flex]="isMobileMenuOpen"
+    >
+      <ul class="site-navbar__links m-0 flex list-none flex-col items-start gap-1 p-0 lg:absolute lg:left-1/2 lg:top-1/2 lg:flex-row lg:items-center lg:gap-10 lg:-translate-x-1/2 lg:-translate-y-1/2">
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="text-white"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="closeMobileMenu()"
+            class="site-navbar__link block w-full py-2 text-base font-medium text-[#e9ebf1] transition-colors hover:text-white"
+            >Home</a
+          >
+        </li>
+        <li>
+          <a
+            routerLink="/products"
+            routerLinkActive="text-white"
+            (click)="closeMobileMenu()"
+            class="site-navbar__link block w-full py-2 text-base font-medium text-[#e9ebf1] transition-colors hover:text-white"
+            >Spare Parts</a
+          >
+        </li>
+        <li>
+          <a
+            routerLink="/offers"
+            routerLinkActive="text-white"
+            (click)="closeMobileMenu()"
+            class="site-navbar__link block w-full py-2 text-base font-medium text-[#e9ebf1] transition-colors hover:text-white"
+            >Offers</a
+          >
+        </li>
+        <li>
+          <a
+            routerLink="/about"
+            routerLinkActive="text-white"
+            (click)="closeMobileMenu()"
+            class="site-navbar__link block w-full py-2 text-base font-medium text-[#e9ebf1] transition-colors hover:text-white"
+            >About</a
+          >
+        </li>
+        <li>
+          <a
+            routerLink="/contact"
+            routerLinkActive="text-white"
+            (click)="closeMobileMenu()"
+            class="site-navbar__link block w-full py-2 text-base font-medium text-[#e9ebf1] transition-colors hover:text-white"
+            >Contact</a
+          >
+        </li>
+        @if (isAdminLoggedIn) {
+          <li>
+            <a
+              routerLink="/admin-dashboard"
+              routerLinkActive="text-white"
+              (click)="closeMobileMenu()"
+              class="site-navbar__link block w-full py-2 text-base font-medium text-[#f7c8ce] transition-colors hover:text-white"
+              >Admin Dashboard</a
+            >
+          </li>
+        }
+      </ul>
+
+      <div class="site-navbar__actions flex items-center gap-4 border-t border-white/10 pt-3 lg:ml-auto lg:border-0 lg:pt-0">
+        <button
+          type="button"
+          class="site-navbar__icon-btn inline-flex h-7 w-7 items-center justify-center text-[#e6e9f2]"
+          aria-label="Search"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-[19px] w-[19px]">
+            <circle cx="11" cy="11" r="6.4" stroke="currentColor" stroke-width="1.8" />
+            <path d="M16 16L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="site-navbar__icon-btn inline-flex items-center gap-1 text-base font-medium text-[#e6e9f2]"
+          aria-label="Language"
+        >
+          English
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" class="h-[13px] w-[13px]">
+            <path d="M5 8L10 13L15 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="theme-toggle inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/5 text-[#f4f6fd] transition-colors hover:border-white/45 hover:text-white"
+          [attr.aria-label]="currentTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+          (click)="toggleTheme()"
+        >
+          @if (currentTheme === 'dark') {
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-[18px] w-[18px]">
+              <path
+                d="M12 4.8V2.5M12 21.5V19.2M6.91 6.91L5.28 5.28M18.72 18.72L17.09 17.09M4.8 12H2.5M21.5 12H19.2M6.91 17.09L5.28 18.72M18.72 5.28L17.09 6.91"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-[18px] w-[18px]">
+              <path
+                d="M20.7 14.2C19.75 17.46 16.74 19.82 13.2 19.82C8.9 19.82 5.4 16.32 5.4 12.02C5.4 8.52 7.71 5.54 10.92 4.56C10.09 5.65 9.6 7 9.6 8.46C9.6 12.02 12.48 14.9 16.04 14.9C17.87 14.9 19.52 14.13 20.7 12.9V14.2Z"
+                fill="currentColor"
+              />
+            </svg>
+          }
+        </button>
+
+        @if (isAdminLoggedIn) {
+          <button
+            type="button"
+            class="inline-flex min-h-9 items-center rounded-[10px] border border-[#f31a33]/35 bg-[#f31a33]/12 px-3 text-sm font-semibold text-[#ffd8de] transition-colors hover:bg-[#f31a33]/18"
+            (click)="logoutAdmin()"
+          >
+            Logout
+          </button>
+        }
+      </div>
+    </div>
+  </nav>
+</header>

@@ -1,0 +1,20 @@
+.section-title__heading,
+.section-title__subtitle {
+  transition: color 0.24s ease;
+}
+
+.section-title__heading::after {
+  transition: background-color 0.24s ease;
+}
+
+:host-context([data-theme='light']) .section-title__heading {
+  color: #10203a !important;
+}
+
+:host-context([data-theme='light']) .section-title__subtitle {
+  color: #57657e !important;
+}
+
+:host-context([data-theme='light']) .section-title__heading::after {
+  background-color: #d00f24 !important;
+}

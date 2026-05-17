@@ -1,0 +1,283 @@
+<section class="admin-dashboard">
+  <div class="admin-dashboard__shell">
+    <header class="admin-dashboard__hero">
+      <div>
+        <p class="admin-dashboard__eyebrow">Tekton Control Center</p>
+        <h1>Admin Products Dashboard</h1>
+        <p class="admin-dashboard__subtitle">
+          Manage product catalog, images, and specifications from one place.
+        </p>
+      </div>
+      <button type="button" class="btn btn--ghost" (click)="logout()">Logout</button>
+    </header>
+
+    @if (statusMessage) {
+      <p class="alert alert--success">{{ statusMessage }}</p>
+    }
+    @if (errorMessage) {
+      <p class="alert alert--error">{{ errorMessage }}</p>
+    }
+
+    <div class="admin-dashboard__layout">
+      <aside class="card card--sidebar">
+        <div class="card__header">
+          <h2>Products</h2>
+          <button type="button" class="btn btn--primary btn--sm" (click)="startCreateMode()">
+            New Product
+          </button>
+        </div>
+        <div class="product-search">
+          <input
+            type="search"
+            placeholder="Search product..."
+            [value]="productSearchTerm"
+            (input)="onProductSearchInput($event)"
+          />
+          @if (productSearchTerm) {
+            <button type="button" class="btn btn--ghost btn--xs" (click)="clearProductSearch()">
+              Clear
+            </button>
+          }
+        </div>
+        @if (isSyncingProducts) {
+          <p class="card__hint">Syncing latest products...</p>
+        }
+
+        @if (isLoading) {
+          <p class="card__hint">Loading products...</p>
+        } @else if (!products.length) {
+          <p class="card__hint">No products found.</p>
+        } @else if (!visibleProducts.length) {
+          <p class="card__hint">No products match your search.</p>
+        } @else {
+          <div class="product-list">
+            @for (product of visibleProducts; track product.id) {
+              <button
+                type="button"
+                class="product-list__item"
+                [class.product-list__item--active]="selectedProductId === product.id"
+                (click)="editProduct(product)"
+              >
+                <p class="product-list__name">{{ product.name }}</p>
+                <p class="product-list__meta">{{ product.productNumber }} - {{ product.category }}</p>
+                <div class="product-list__chips">
+                  @if (product.isFeatured) {
+                    <span class="chip">Featured</span>
+                  }
+                  @if (product.isOnOffer) {
+                    <span class="chip chip--warn">Offer</span>
+                  }
+                </div>
+              </button>
+            }
+          </div>
+        }
+      </aside>
+
+      <div class="admin-dashboard__content">
+        <section class="card">
+          <div class="card__header">
+            <h2>{{ isEditingProduct ? 'Edit Product' : 'Create Product' }}</h2>
+            @if (isEditingProduct && selectedProduct) {
+              <button
+                type="button"
+                class="btn btn--danger btn--sm"
+                (click)="deleteProduct(selectedProduct)"
+              >
+                Delete Product
+              </button>
+            }
+          </div>
+
+          <form class="form-grid" [formGroup]="productForm" (ngSubmit)="saveProduct()">
+            <label class="field">
+              <span>Name</span>
+              <input type="text" formControlName="name" />
+            </label>
+
+            <label class="field">
+              <span>Product Number</span>
+              <input type="text" formControlName="productNumber" />
+            </label>
+
+            <label class="field">
+              <span>Category</span>
+              <input type="text" formControlName="category" />
+            </label>
+
+            <label class="field">
+              <span>Car Model</span>
+              <input type="text" formControlName="carModel" />
+            </label>
+
+            <label class="field field--full">
+              <span>Description</span>
+              <textarea rows="4" formControlName="description"></textarea>
+            </label>
+
+            <div class="form-options field--full">
+              <label class="check">
+                <input type="checkbox" formControlName="isFeatured" />
+                Featured Product
+              </label>
+              <label class="check">
+                <input type="checkbox" formControlName="isOnOffer" />
+                On Offer
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn--primary field--full" [disabled]="isSavingProduct">
+              {{ isSavingProduct ? 'Saving...' : isEditingProduct ? 'Update Product' : 'Create Product' }}
+            </button>
+          </form>
+        </section>
+
+        @if (hasSelectedProduct && selectedProductId) {
+          <section class="card">
+            <div class="card__header">
+              <h2>Manage Images</h2>
+            </div>
+            <div class="image-toolbar">
+              <label class="field">
+                <span>Image Files</span>
+                <input
+                  #imageFileInput
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  (change)="onImageFileChange($event)"
+                />
+              </label>
+              <label class="field">
+                <span>Image Type</span>
+                <select [(ngModel)]="selectedImageType" [ngModelOptions]="{ standalone: true }">
+                  @for (option of imageTypeOptions; track option.value) {
+                    <option [ngValue]="option.value">{{ option.label }}</option>
+                  }
+                </select>
+              </label>
+              <button
+                type="button"
+                class="btn btn--primary"
+                [disabled]="!selectedImageFiles.length || isUploadingImage"
+                (click)="uploadImages()"
+              >
+                {{ isUploadingImage ? 'Uploading...' : 'Upload Images' }}
+              </button>
+            </div>
+            @if (selectedImageFiles.length) {
+              <p class="card__hint">{{ selectedImageFiles.length }} file(s) selected.</p>
+            }
+            @if (isUploadingImage && imageUploadProgressMessage) {
+              <p class="card__hint">{{ imageUploadProgressMessage }}</p>
+            }
+
+            @if (selectedProduct?.images?.length) {
+              <div class="image-grid">
+                @for (image of selectedProduct?.images ?? []; track image.id) {
+                  <article class="image-card">
+                    <button
+                      type="button"
+                      class="image-card__delete"
+                      title="Delete image"
+                      [disabled]="deletingImageIds.has(image.id)"
+                      (click)="deleteImage(image)"
+                    >
+                      X
+                    </button>
+                    <img [src]="getImageUrl(image.imageUrl)" alt="Product image" />
+                    <div class="image-card__footer">
+                      <select
+                        [ngModel]="image.imageType"
+                        [ngModelOptions]="{ standalone: true }"
+                        (ngModelChange)="updateImageType(image, $event)"
+                      >
+                        @for (option of imageTypeOptions; track option.value) {
+                          <option [ngValue]="option.value">{{ option.label }}</option>
+                        }
+                      </select>
+                      <span class="image-card__state">
+                        @if (updatingImageIds.has(image.id)) {
+                          Saving...
+                        } @else if (deletingImageIds.has(image.id)) {
+                          Deleting...
+                        } @else {
+                          Ready
+                        }
+                      </span>
+                    </div>
+                  </article>
+                }
+              </div>
+            } @else {
+              <p class="card__hint">No images uploaded yet.</p>
+            }
+          </section>
+
+          <section class="card">
+            <div class="card__header">
+              <h2>Manage Specifications</h2>
+            </div>
+
+            <form class="spec-form" [formGroup]="specificationForm" (ngSubmit)="saveSpecification()">
+              <input type="text" placeholder="Key" formControlName="key" />
+              <input type="text" placeholder="Value" formControlName="value" />
+              <button type="submit" class="btn btn--primary" [disabled]="isSavingSpecification">
+                {{ isSavingSpecification ? 'Saving...' : editingSpecificationId ? 'Update' : 'Add' }}
+              </button>
+              @if (editingSpecificationId) {
+                <button type="button" class="btn btn--ghost" (click)="cancelSpecificationEdit()">
+                  Cancel
+                </button>
+              }
+            </form>
+
+            @if (selectedProduct?.specifications?.length) {
+              <div class="spec-table-wrap">
+                <table class="spec-table">
+                  <thead>
+                    <tr>
+                      <th>Key</th>
+                      <th>Value</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (specification of selectedProduct?.specifications ?? []; track specification.id) {
+                      <tr>
+                        <td>{{ specification.key }}</td>
+                        <td>{{ specification.value }}</td>
+                        <td>
+                          <div class="table-actions">
+                            <button
+                              type="button"
+                              class="btn btn--ghost btn--xs"
+                              (click)="editSpecification(specification)"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              class="btn btn--danger btn--xs"
+                              (click)="deleteSpecification(specification)"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <p class="card__hint">No specifications yet.</p>
+            }
+          </section>
+        }
+      </div>
+    </div>
+
+    <p class="admin-dashboard__footer">TEKTON Admin Panel</p>
+  </div>
+</section>

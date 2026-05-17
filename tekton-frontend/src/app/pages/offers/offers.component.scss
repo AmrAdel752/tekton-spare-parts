@@ -1,0 +1,11 @@
+.offers-page {
+  transition: color 0.24s ease;
+}
+
+:host-context([data-theme='light']) .offers-page {
+  color: #152541;
+}
+
+:host-context([data-theme='light']) .offers-page p {
+  color: #60708a !important;
+}

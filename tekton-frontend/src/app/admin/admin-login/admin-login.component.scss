@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+:host-context([data-theme='light']) input {
+  border-color: rgba(15, 31, 55, 0.2) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #0f1f37 !important;
+}
+
+:host-context([data-theme='light']) h1,
+:host-context([data-theme='light']) p,
+:host-context([data-theme='light']) span {
+  color: #0f1f37;
+}
