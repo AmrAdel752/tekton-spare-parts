@@ -1,0 +1,17 @@
+﻿using System.Text.Json.Serialization;
+
+namespace TektonAPI.Models;
+
+public class ProductSpecification
+{
+    public int Id { get; set; }
+
+    public string Key { get; set; } = string.Empty;
+
+    public string Value { get; set; } = string.Empty;
+
+    public int ProductId { get; set; }
+
+    [JsonIgnore]
+    public Product Product { get; set; } = null!;
+}

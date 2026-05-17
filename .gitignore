@@ -1,0 +1,20 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Angular
+node_modules/
+dist/
+.angular/
+
+# VS Code optional
+.vscode/
+
+# Uploaded runtime files
+TektonAPI/wwwroot/uploads/
+
+# Secrets
+TektonAPI/appsettings.Development.json
