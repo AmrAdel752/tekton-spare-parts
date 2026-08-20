@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 using TektonAPI.Enums;
 
 namespace TektonAPI.Models;
@@ -10,6 +10,8 @@ public class ProductImage
     public string ImageUrl { get; set; } = string.Empty;
 
     public ProductImageType ImageType { get; set; }
+
+    public int SortOrder { get; set; }
 
     public int ProductId { get; set; }
 

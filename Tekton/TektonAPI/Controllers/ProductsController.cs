@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TektonAPI.Data;
 using TektonAPI.DTOs;
-using TektonAPI.Filters;
 using TektonAPI.Models;
 
 namespace TektonAPI.Controllers;
@@ -12,41 +12,71 @@ namespace TektonAPI.Controllers;
 public class ProductsController : ControllerBase
 {
     private readonly AppDbContext _context;
+    private readonly IWebHostEnvironment _environment;
 
-    public ProductsController(AppDbContext context)
+    public ProductsController(AppDbContext context, IWebHostEnvironment environment)
     {
         _context = context;
+        _environment = environment;
     }
 
     [HttpGet]
     public async Task<IActionResult> GetAll(
         [FromQuery] string? name,
         [FromQuery] string? productNumber,
-        [FromQuery] string? category,
-        [FromQuery] string? carModel)
+        [FromQuery] int? categoryId,
+        [FromQuery] int? brandId,
+        [FromQuery] string? carModel,
+        [FromQuery] string? sort,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
     {
+        page = page < 1 ? 1 : page;
+        pageSize = pageSize is < 1 or > 500 ? 20 : pageSize;
+
         var query = _context.Products
             .Include(p => p.Images)
             .Include(p => p.Specifications)
+            .Include(p => p.Category)
+            .Include(p => p.Brand)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(name))
-            query = query.Where(p => p.Name.Contains(name));
+        {
+            var term = name.Trim();
+            query = query.Where(p =>
+                p.Name.Contains(term) || p.NameAr.Contains(term) || p.ProductNumber.Contains(term));
+        }
 
         if (!string.IsNullOrWhiteSpace(productNumber))
             query = query.Where(p => p.ProductNumber.Contains(productNumber));
 
-        if (!string.IsNullOrWhiteSpace(category))
-            query = query.Where(p => p.Category == category);
+        if (categoryId.HasValue)
+            query = query.Where(p => p.CategoryId == categoryId);
+
+        if (brandId.HasValue)
+            query = query.Where(p => p.BrandId == brandId);
 
         if (!string.IsNullOrWhiteSpace(carModel))
-            query = query.Where(p => p.CarModel == carModel);
+            query = query.Where(p => p.CarModel.Contains(carModel));
 
-        var products = await query
-            .OrderByDescending(p => p.CreatedAt)
-            .ToListAsync();
+        query = sort switch
+        {
+            "oldest" => query.OrderBy(p => p.CreatedAt),
+            "name" => query.OrderBy(p => p.Name),
+            _ => query.OrderByDescending(p => p.CreatedAt),
+        };
 
-        return Ok(products);
+        var totalCount = await query.CountAsync();
+        var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+
+        return Ok(new PagedResultDto<Product>
+        {
+            Items = items,
+            TotalCount = totalCount,
+            Page = page,
+            PageSize = pageSize,
+        });
     }
 
     [HttpGet("featured")]
@@ -55,6 +85,8 @@ public class ProductsController : ControllerBase
         var products = await _context.Products
             .Include(p => p.Images)
             .Include(p => p.Specifications)
+            .Include(p => p.Category)
+            .Include(p => p.Brand)
             .Where(p => p.IsFeatured)
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync();
@@ -68,6 +100,8 @@ public class ProductsController : ControllerBase
         var products = await _context.Products
             .Include(p => p.Images)
             .Include(p => p.Specifications)
+            .Include(p => p.Category)
+            .Include(p => p.Brand)
             .Where(p => p.IsOnOffer)
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync();
@@ -81,27 +115,55 @@ public class ProductsController : ControllerBase
         var product = await _context.Products
             .Include(p => p.Images)
             .Include(p => p.Specifications)
+            .Include(p => p.Category)
+            .Include(p => p.Brand)
             .FirstOrDefaultAsync(p => p.Id == id);
 
         if (product is null)
             return NotFound();
 
+        product.ViewCount++;
+        await _context.SaveChangesAsync();
+
         return Ok(product);
     }
 
-    [AdminKey]
+    [HttpGet("{id:int}/related")]
+    public async Task<IActionResult> GetRelated(int id)
+    {
+        var product = await _context.Products.FindAsync(id);
+        if (product is null)
+            return NotFound();
+
+        var related = await _context.Products
+            .Include(p => p.Images)
+            .Include(p => p.Category)
+            .Include(p => p.Brand)
+            .Where(p => p.Id != id && p.CategoryId == product.CategoryId)
+            .OrderByDescending(p => p.CreatedAt)
+            .Take(4)
+            .ToListAsync();
+
+        return Ok(related);
+    }
+
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> Create(ProductCreateDto dto)
     {
         var product = new Product
         {
             Name = dto.Name,
+            NameAr = dto.NameAr,
             ProductNumber = dto.ProductNumber,
+            Slug = Slugify($"{dto.Name}-{dto.ProductNumber}"),
             Description = dto.Description,
-            Category = dto.Category,
+            DescriptionAr = dto.DescriptionAr,
+            CategoryId = dto.CategoryId,
+            BrandId = dto.BrandId,
             CarModel = dto.CarModel,
             IsFeatured = dto.IsFeatured,
-            IsOnOffer = dto.IsOnOffer
+            IsOnOffer = dto.IsOnOffer,
         };
 
         _context.Products.Add(product);
@@ -110,7 +172,7 @@ public class ProductsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
     }
 
-    [AdminKey]
+    [Authorize]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, ProductCreateDto dto)
     {
@@ -120,9 +182,13 @@ public class ProductsController : ControllerBase
             return NotFound();
 
         product.Name = dto.Name;
+        product.NameAr = dto.NameAr;
         product.ProductNumber = dto.ProductNumber;
+        product.Slug = Slugify($"{dto.Name}-{dto.ProductNumber}");
         product.Description = dto.Description;
-        product.Category = dto.Category;
+        product.DescriptionAr = dto.DescriptionAr;
+        product.CategoryId = dto.CategoryId;
+        product.BrandId = dto.BrandId;
         product.CarModel = dto.CarModel;
         product.IsFeatured = dto.IsFeatured;
         product.IsOnOffer = dto.IsOnOffer;
@@ -132,7 +198,7 @@ public class ProductsController : ControllerBase
         return NoContent();
     }
 
-    [AdminKey]
+    [Authorize]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -147,7 +213,7 @@ public class ProductsController : ControllerBase
         return NoContent();
     }
 
-    [AdminKey]
+    [Authorize]
     [HttpPost("{productId:int}/upload-image")]
     public async Task<IActionResult> UploadImage(
         int productId,
@@ -165,7 +231,7 @@ public class ProductsController : ControllerBase
             return BadRequest("Invalid file");
 
         var uploadsFolder = Path.Combine(
-            Directory.GetCurrentDirectory(),
+            _environment.ContentRootPath,
             "wwwroot",
             "uploads",
             "products");
@@ -183,7 +249,8 @@ public class ProductsController : ControllerBase
         {
             ImageUrl = $"/uploads/products/{fileName}",
             ImageType = dto.ImageType,
-            ProductId = productId
+            SortOrder = product.Images.Count,
+            ProductId = productId,
         };
 
         _context.ProductImages.Add(image);
@@ -192,7 +259,47 @@ public class ProductsController : ControllerBase
         return Ok(image);
     }
 
-    [AdminKey]
+    [Authorize]
+    [HttpPut("{productId:int}/images/{imageId:int}")]
+    public async Task<IActionResult> UpdateImage(int productId, int imageId, ProductImageUpdateDto dto)
+    {
+        var image = await _context.ProductImages
+            .FirstOrDefaultAsync(i => i.Id == imageId && i.ProductId == productId);
+
+        if (image is null)
+            return NotFound("Image not found");
+
+        image.ImageType = dto.ImageType;
+        if (dto.SortOrder.HasValue)
+            image.SortOrder = dto.SortOrder.Value;
+
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [Authorize]
+    [HttpDelete("{productId:int}/images/{imageId:int}")]
+    public async Task<IActionResult> DeleteImage(int productId, int imageId)
+    {
+        var image = await _context.ProductImages
+            .FirstOrDefaultAsync(i => i.Id == imageId && i.ProductId == productId);
+
+        if (image is null)
+            return NotFound("Image not found");
+
+        if (image.ImageUrl.StartsWith("/uploads/products/"))
+        {
+            var filePath = Path.Combine(_environment.ContentRootPath, "wwwroot", image.ImageUrl.TrimStart('/'));
+            if (System.IO.File.Exists(filePath))
+                System.IO.File.Delete(filePath);
+        }
+
+        _context.ProductImages.Remove(image);
+        await _context.SaveChangesAsync();
+        return NoContent();
+    }
+
+    [Authorize]
     [HttpPost("{productId:int}/specifications")]
     public async Task<IActionResult> AddSpecification(
         int productId,
@@ -207,7 +314,7 @@ public class ProductsController : ControllerBase
         {
             ProductId = productId,
             Key = dto.Key,
-            Value = dto.Value
+            Value = dto.Value,
         };
 
         _context.ProductSpecifications.Add(specification);
@@ -216,7 +323,7 @@ public class ProductsController : ControllerBase
         return Ok(specification);
     }
 
-    [AdminKey]
+    [Authorize]
     [HttpPut("specifications/{specificationId:int}")]
     public async Task<IActionResult> UpdateSpecification(
         int specificationId,
@@ -235,7 +342,7 @@ public class ProductsController : ControllerBase
         return NoContent();
     }
 
-    [AdminKey]
+    [Authorize]
     [HttpDelete("specifications/{specificationId:int}")]
     public async Task<IActionResult> DeleteSpecification(int specificationId)
     {
@@ -263,19 +370,6 @@ public class ProductsController : ControllerBase
         return Ok(carModels);
     }
 
-    [HttpGet("filters/categories")]
-    public async Task<IActionResult> GetCategories()
-    {
-        var categories = await _context.Products
-            .Where(p => p.Category != "")
-            .Select(p => p.Category)
-            .Distinct()
-            .OrderBy(x => x)
-            .ToListAsync();
-
-        return Ok(categories);
-    }
-
     [HttpGet("filters/product-numbers")]
     public async Task<IActionResult> GetProductNumbers()
     {
@@ -288,4 +382,11 @@ public class ProductsController : ControllerBase
 
         return Ok(productNumbers);
     }
-}   
+
+    private static string Slugify(string value)
+    {
+        var slug = value.ToLowerInvariant().Trim();
+        slug = System.Text.RegularExpressions.Regex.Replace(slug, @"[^a-z0-9]+", "-");
+        return slug.Trim('-');
+    }
+}

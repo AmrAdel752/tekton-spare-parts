@@ -14,7 +14,10 @@ dist/
 .vscode/
 
 # Uploaded runtime files
-TektonAPI/wwwroot/uploads/
+Tekton/TektonAPI/wwwroot/uploads/products/
+
+# Logs
+Tekton/TektonAPI/logs/
 
 # Secrets
-TektonAPI/appsettings.Development.json
+Tekton/TektonAPI/appsettings.Development.json
