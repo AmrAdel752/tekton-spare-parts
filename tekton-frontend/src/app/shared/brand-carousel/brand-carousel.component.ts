@@ -1,9 +1,7 @@
-import { Component } from '@angular/core';
-
-interface BrandItem {
-  name: string;
-  logo: string;
-}
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Brand } from '../../core/models/brand.model';
+import { BrandService } from '../../core/services/brand.service';
+import { ProductService } from '../../core/services/product.service';
 
 @Component({
   selector: 'app-brand-carousel',
@@ -11,19 +9,17 @@ interface BrandItem {
   templateUrl: './brand-carousel.component.html',
   styleUrl: './brand-carousel.component.scss',
 })
-export class BrandCarouselComponent {
-  readonly brands: BrandItem[] = [
-    { name: 'BOSCH', logo: 'assets/images/brands/bosch.svg' },
-    { name: 'Mitsubishi', logo: 'assets/images/brands/mitsubishi.svg' },
-    { name: 'INA', logo: 'assets/images/brands/ina.svg' },
-    { name: 'Litens', logo: 'assets/images/brands/litens.svg' },
-    { name: 'DENSO', logo: 'assets/images/brands/denso.svg' },
-    { name: 'SEG', logo: 'assets/images/brands/seg.svg' },
-    { name: 'Valeo', logo: 'assets/images/brands/valeo.svg' },
-    { name: 'Mahle', logo: 'assets/images/brands/mahle.svg' },
-    { name: 'Delco REMY', logo: 'assets/images/brands/delco-remy.svg' },
-    { name: 'Hitachi', logo: 'assets/images/brands/hitachi.svg' },
-  ];
+export class BrandCarouselComponent implements OnInit {
+  private readonly brandService = inject(BrandService);
+  protected readonly productService = inject(ProductService);
 
-  readonly loopedBrands: BrandItem[] = [...this.brands, ...this.brands];
+  protected readonly brands = signal<Brand[]>([]);
+  protected readonly loopedBrands = computed(() => [...this.brands(), ...this.brands()]);
+
+  ngOnInit(): void {
+    this.brandService.getAll().subscribe({
+      next: (brands) => this.brands.set(brands),
+      error: () => this.brands.set([]),
+    });
+  }
 }

@@ -1,51 +1,71 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { AdminService } from '../../core/services/admin.service';
-
-type ThemeMode = 'dark' | 'light';
+import { AuthService } from '../../core/services/auth.service';
+import { QuoteCartService } from '../../core/services/quote-cart.service';
+import { WishlistService } from '../../core/services/wishlist.service';
+import { ThemeService } from '../../core/services/theme.service';
+import { TranslationService } from '../../core/services/translation.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, FormsModule],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss',
 })
 export class NavbarComponent implements OnInit {
-  public isMobileMenuOpen = false;
-  public currentTheme: ThemeMode = 'dark';
-  private readonly themeStorageKey = 'tekton-theme';
-  private readonly adminService: AdminService;
-  private readonly router: Router;
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
-  constructor(adminService: AdminService, router: Router) {
-    this.adminService = adminService;
-    this.router = router;
-  }
+  protected readonly quoteCart = inject(QuoteCartService);
+  protected readonly wishlist = inject(WishlistService);
+  protected readonly theme = inject(ThemeService);
+  protected readonly translation = inject(TranslationService);
+
+  public isMobileMenuOpen = false;
+  public isSearchOpen = false;
+  public searchTerm = '';
 
   public ngOnInit(): void {
-    this.initializeTheme();
+    // theme + language are initialized by their own services.
   }
 
   public get isAdminLoggedIn(): boolean {
-    return this.adminService.isAdmin();
+    return this.authService.isAdmin();
   }
 
   public toggleMobileMenu(): void {
     this.isMobileMenuOpen = !this.isMobileMenuOpen;
   }
 
-  public toggleTheme(): void {
-    const nextTheme: ThemeMode = this.currentTheme === 'dark' ? 'light' : 'dark';
-    this.applyTheme(nextTheme, true);
-  }
-
   public closeMobileMenu(): void {
     this.isMobileMenuOpen = false;
   }
 
+  public toggleSearch(): void {
+    this.isSearchOpen = !this.isSearchOpen;
+  }
+
+  public submitSearch(): void {
+    const term = this.searchTerm.trim();
+    this.isSearchOpen = false;
+    this.closeMobileMenu();
+    void this.router.navigate(['/products'], term ? { queryParams: { search: term } } : {});
+    this.searchTerm = '';
+  }
+
+  public toggleLanguage(): void {
+    this.translation.toggle();
+  }
+
+  public toggleTheme(): void {
+    this.theme.toggle();
+  }
+
   public logoutAdmin(): void {
-    this.adminService.logout();
+    this.authService.logout();
     this.closeMobileMenu();
     void this.router.navigateByUrl('/');
   }
@@ -54,35 +74,6 @@ export class NavbarComponent implements OnInit {
   public onWindowResize(): void {
     if (typeof window !== 'undefined' && window.innerWidth > 980) {
       this.isMobileMenuOpen = false;
-    }
-  }
-
-  private initializeTheme(): void {
-    if (typeof window === 'undefined' || typeof document === 'undefined') {
-      return;
-    }
-
-    const storedTheme = window.localStorage.getItem(this.themeStorageKey);
-
-    if (storedTheme === 'dark' || storedTheme === 'light') {
-      this.applyTheme(storedTheme, false);
-      return;
-    }
-
-    const prefersLightTheme = window.matchMedia?.('(prefers-color-scheme: light)').matches ?? false;
-    this.applyTheme(prefersLightTheme ? 'light' : 'dark', false);
-  }
-
-  private applyTheme(theme: ThemeMode, persist: boolean): void {
-    if (typeof document === 'undefined') {
-      return;
-    }
-
-    this.currentTheme = theme;
-    document.documentElement.setAttribute('data-theme', theme);
-
-    if (persist && typeof window !== 'undefined') {
-      window.localStorage.setItem(this.themeStorageKey, theme);
     }
   }
 }

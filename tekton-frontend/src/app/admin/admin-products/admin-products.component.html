@@ -1,16 +1,5 @@
 <section class="admin-dashboard">
   <div class="admin-dashboard__shell">
-    <header class="admin-dashboard__hero">
-      <div>
-        <p class="admin-dashboard__eyebrow">Tekton Control Center</p>
-        <h1>Admin Products Dashboard</h1>
-        <p class="admin-dashboard__subtitle">
-          Manage product catalog, images, and specifications from one place.
-        </p>
-      </div>
-      <button type="button" class="btn btn--ghost" (click)="logout()">Logout</button>
-    </header>
-
     @if (statusMessage) {
       <p class="alert alert--success">{{ statusMessage }}</p>
     }
@@ -39,9 +28,6 @@
             </button>
           }
         </div>
-        @if (isSyncingProducts) {
-          <p class="card__hint">Syncing latest products...</p>
-        }
 
         @if (isLoading) {
           <p class="card__hint">Loading products...</p>
@@ -59,7 +45,7 @@
                 (click)="editProduct(product)"
               >
                 <p class="product-list__name">{{ product.name }}</p>
-                <p class="product-list__meta">{{ product.productNumber }} - {{ product.category }}</p>
+                <p class="product-list__meta">{{ product.productNumber }} - {{ product.category?.name || 'Uncategorized' }}</p>
                 <div class="product-list__chips">
                   @if (product.isFeatured) {
                     <span class="chip">Featured</span>
@@ -91,8 +77,13 @@
 
           <form class="form-grid" [formGroup]="productForm" (ngSubmit)="saveProduct()">
             <label class="field">
-              <span>Name</span>
+              <span>Name (English)</span>
               <input type="text" formControlName="name" />
+            </label>
+
+            <label class="field">
+              <span>Name (Arabic)</span>
+              <input type="text" formControlName="nameAr" dir="rtl" />
             </label>
 
             <label class="field">
@@ -101,18 +92,38 @@
             </label>
 
             <label class="field">
-              <span>Category</span>
-              <input type="text" formControlName="category" />
-            </label>
-
-            <label class="field">
               <span>Car Model</span>
               <input type="text" formControlName="carModel" />
             </label>
 
+            <label class="field">
+              <span>Category</span>
+              <select formControlName="categoryId">
+                <option [ngValue]="null">— None —</option>
+                @for (category of categories; track category.id) {
+                  <option [ngValue]="category.id">{{ category.name }}</option>
+                }
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Brand</span>
+              <select formControlName="brandId">
+                <option [ngValue]="null">— None —</option>
+                @for (brand of brands; track brand.id) {
+                  <option [ngValue]="brand.id">{{ brand.name }}</option>
+                }
+              </select>
+            </label>
+
             <label class="field field--full">
-              <span>Description</span>
-              <textarea rows="4" formControlName="description"></textarea>
+              <span>Description (English)</span>
+              <textarea rows="3" formControlName="description"></textarea>
+            </label>
+
+            <label class="field field--full">
+              <span>Description (Arabic)</span>
+              <textarea rows="3" formControlName="descriptionAr" dir="rtl"></textarea>
             </label>
 
             <div class="form-options field--full">
@@ -277,7 +288,5 @@
         }
       </div>
     </div>
-
-    <p class="admin-dashboard__footer">TEKTON Admin Panel</p>
   </div>
 </section>

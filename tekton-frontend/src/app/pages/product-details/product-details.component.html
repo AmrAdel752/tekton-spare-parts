@@ -1,116 +1,187 @@
-<section class="product-details-page">
-  <div class="product-details-page__shell">
-    @if (isLoading) {
-      <p class="state-text">Loading product details...</p>
-    } @else if (hasError) {
-      <p class="state-text">Product not found.</p>
-    } @else if (product; as currentProduct) {
-      <div class="details-hero">
-        <figure class="hero-image-card">
-          <img [src]="primaryImage" [alt]="currentProduct.name" />
-        </figure>
-
-        <article class="hero-info-card">
-          <span class="category-chip">{{ currentProduct.category }}</span>
-          <h1>{{ currentProduct.name }}</h1>
-
-          <div class="meta-grid">
-            <p><span>Product Number</span>{{ currentProduct.productNumber }}</p>
-            <p><span>Car Model</span>{{ currentProduct.carModel }}</p>
-            <p><span>Featured</span>{{ currentProduct.isFeatured ? 'Yes' : 'No' }}</p>
-            <p><span>On Offer</span>{{ currentProduct.isOnOffer ? 'Yes' : 'No' }}</p>
-          </div>
-
-          <p class="description">{{ currentProduct.description }}</p>
-
-          <section id="reserve-product" class="reserve-panel" aria-label="Reserve product actions">
-            <div class="reserve-panel__head">
-              <h2>Reserve This Product</h2>
-              <p>Choose your preferred channel and send the pre-filled reservation request.</p>
-            </div>
-
-            <div class="reserve-actions">
-              <a
-                class="reserve-btn reserve-btn--email"
-                [href]="reservationEmailLink"
-              >
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M4 7.5H20V16.5H4V7.5Z" stroke="currentColor" stroke-width="1.8" />
-                  <path d="M4 8L12 13L20 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-                </svg>
-                <span>Reserve by Email</span>
-              </a>
-
-              <a
-                class="reserve-btn reserve-btn--whatsapp"
-                [href]="reservationWhatsappLink"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M20 11.4C20 16 16.3 19.7 11.7 19.7C10.2 19.7 8.8 19.3 7.5 18.6L4.3 19.5L5.2 16.5C4.5 15.2 4.1 13.8 4.1 12.3C4.1 7.7 7.8 4 12.4 4C17 4 20.7 7.7 20.7 12.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                  <path d="M9.3 9.3C9.6 8.9 9.9 8.8 10.2 8.8C10.4 8.8 10.6 8.8 10.8 9.2C11 9.5 11.4 10.2 11.5 10.4C11.6 10.7 11.6 10.8 11.4 11C11.3 11.1 11.2 11.3 11.1 11.4C11 11.5 10.9 11.6 11.1 11.9C11.3 12.2 11.8 12.9 12.5 13.5C13.4 14.3 14.2 14.6 14.5 14.8C14.8 14.9 14.9 14.9 15.1 14.7C15.3 14.5 15.8 13.9 16 13.7C16.2 13.5 16.3 13.5 16.6 13.6C16.8 13.7 18.1 14.3 18.3 14.4C18.5 14.5 18.7 14.6 18.7 14.9C18.7 15.2 18.5 15.9 17.8 16.3C17.1 16.7 16.4 16.8 15.9 16.7C15.4 16.6 14.7 16.4 13.7 15.9C12.7 15.4 11.6 14.6 10.6 13.5C9.6 12.4 9 11.4 8.7 10.4C8.4 9.4 8.9 9.8 9.3 9.3Z" fill="currentColor" />
-                </svg>
-                <span>Reserve on WhatsApp</span>
-              </a>
-            </div>
-          </section>
-        </article>
+<section class="mx-auto w-[92%] max-w-[1140px] py-10 max-sm:py-8">
+  @if (isLoading) {
+    <div class="grid gap-8 lg:grid-cols-2">
+      <app-skeleton height="420px" />
+      <div class="grid gap-3">
+        <app-skeleton height="28px" width="70%" />
+        <app-skeleton height="18px" width="40%" />
+        <app-skeleton height="100px" />
       </div>
+    </div>
+  } @else if (hasError || !product) {
+    <app-empty-state icon="🚫" title="Product not found" />
+  } @else {
+    <nav class="mb-5 flex items-center gap-2 text-sm text-[var(--app-text-soft)]" aria-label="Breadcrumb">
+      <a routerLink="/" class="hover:text-[var(--app-text)]">{{ 'nav.home' | translate }}</a>
+      <span>/</span>
+      <a routerLink="/products" class="hover:text-[var(--app-text)]">{{ 'productDetails.breadcrumbProducts' | translate }}</a>
+      <span>/</span>
+      <span class="text-[var(--app-text)]">{{ displayName }}</span>
+    </nav>
 
-      @if (galleryImages.length) {
-        <section class="details-section">
-          <div class="section-head">
-            <h2>Gallery</h2>
-            <span>{{ galleryImages.length }} image(s)</span>
-          </div>
-          <div class="image-grid">
-            @for (image of galleryImages; track image.id) {
-              <figure class="image-card">
-                <img [src]="getImageUrl(image.imageUrl)" [alt]="currentProduct.name + ' gallery image'" />
-              </figure>
-            }
-          </div>
-        </section>
-      }
-
-      @if (diagramImages.length) {
-        <section class="details-section">
-          <div class="section-head">
-            <h2>Diagrams</h2>
-            <span>{{ diagramImages.length }} image(s)</span>
-          </div>
-          <div class="image-grid">
-            @for (image of diagramImages; track image.id) {
-              <figure class="image-card">
-                <img [src]="getImageUrl(image.imageUrl)" [alt]="currentProduct.name + ' diagram image'" />
-              </figure>
-            }
-          </div>
-        </section>
-      }
-
-      <section class="details-section">
-        <div class="section-head">
-          <h2>Specifications</h2>
-          <span>{{ currentProduct.specifications.length }} item(s)</span>
+    <div class="grid gap-10 lg:grid-cols-2">
+      <div>
+        <div class="flex items-center justify-center overflow-hidden rounded-2xl border border-[var(--app-border)] bg-white p-6" style="min-height:340px">
+          <img [src]="getImageUrl(activeImage())" [alt]="displayName" class="max-h-[360px] w-full object-contain" />
         </div>
 
-        @if (currentProduct.specifications.length) {
-          <div class="spec-grid">
-            @for (spec of currentProduct.specifications; track spec.id) {
-              <article class="spec-card">
-                <p class="spec-key">{{ spec.key }}</p>
-                <p class="spec-value">{{ spec.value }}</p>
-              </article>
+        @if (allImages.length > 1) {
+          <div class="mt-3 flex flex-wrap gap-2">
+            @for (image of allImages; track image.id) {
+              <button
+                type="button"
+                class="h-16 w-16 overflow-hidden rounded-lg border-2 bg-white p-1 transition"
+                [style.borderColor]="getImageUrl(image.imageUrl) === activeImage() ? 'var(--accent)' : 'var(--app-border)'"
+                (click)="selectImage(getImageUrl(image.imageUrl))"
+              >
+                <img [src]="getImageUrl(image.imageUrl)" [alt]="displayName" class="h-full w-full object-contain" />
+              </button>
             }
           </div>
-        } @else {
-          <p class="state-text">No specifications available.</p>
         }
-      </section>
-    } @else {
-      <p class="state-text">Product not found.</p>
+      </div>
+
+      <div>
+        @if (product.category) {
+          <span class="text-[0.8rem] font-bold uppercase tracking-[0.05em] text-[var(--accent)]">{{ product.category.name }}</span>
+        }
+        <h1 class="mt-2 text-[clamp(1.8rem,3vw,2.6rem)] font-bold leading-tight text-[var(--app-text)]">{{ displayName }}</h1>
+
+        <div class="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-[var(--app-text-soft)]">
+          <span>{{ 'products.part' | translate }}: <strong class="text-[var(--app-text)]">{{ product.productNumber }}</strong></span>
+          @if (product.brand) {
+            <span>{{ 'products.brand' | translate }}: <strong class="text-[var(--app-text)]">{{ product.brand.name }}</strong></span>
+          }
+          @if (product.carModel) {
+            <span>{{ 'productDetails.fitsModel' | translate }}: <strong class="text-[var(--app-text)]">{{ product.carModel }}</strong></span>
+          }
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          @if (product.isFeatured) {
+            <span class="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-500">★ Featured</span>
+          }
+          @if (product.isOnOffer) {
+            <span class="rounded-full bg-[var(--accent)]/15 px-3 py-1 text-xs font-bold text-[var(--accent)]">{{ 'products.specialOffer' | translate }}</span>
+          }
+          <span class="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-500">✓ {{ 'common.genuinePart' | translate }}</span>
+        </div>
+
+        <p class="mt-5 text-lg font-semibold text-[var(--app-text)]">{{ 'common.currencyOnRequest' | translate }}</p>
+
+        <div class="mt-5 flex items-center gap-4">
+          <span class="text-sm font-semibold text-[var(--app-text-soft)]">{{ 'productDetails.quantityLabel' | translate }}</span>
+          <div class="flex items-center rounded-lg border border-[var(--app-border)]">
+            <button type="button" class="h-9 w-9 text-lg text-[var(--app-text)]" (click)="changeQuantity(-1)">−</button>
+            <span class="w-10 text-center text-sm font-semibold text-[var(--app-text)]">{{ quantity() }}</span>
+            <button type="button" class="h-9 w-9 text-lg text-[var(--app-text)]" (click)="changeQuantity(1)">+</button>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-3">
+          <button
+            type="button"
+            class="inline-flex min-h-12 flex-1 items-center justify-center rounded-xl bg-gradient-to-b from-[#f71e34] to-[#be0a1c] px-6 font-bold text-white transition hover:-translate-y-0.5 hover:brightness-105"
+            (click)="addToQuote()"
+          >
+            {{ 'common.addToQuote' | translate }}
+          </button>
+
+          <button
+            type="button"
+            class="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--app-border)] text-lg"
+            [style.color]="wishlist.has(product.id) ? 'var(--accent)' : 'var(--app-text)'"
+            (click)="toggleWishlist()"
+            [attr.aria-label]="'common.addToWishlist' | translate"
+          >
+            {{ wishlist.has(product.id) ? '♥' : '♡' }}
+          </button>
+
+          <button
+            type="button"
+            class="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--app-border)] text-sm font-bold"
+            [style.color]="compare.has(product.id) ? 'var(--accent)' : 'var(--app-text)'"
+            (click)="toggleCompare()"
+            [attr.aria-label]="'common.compare' | translate"
+          >
+            ⇄
+          </button>
+
+          <button
+            type="button"
+            class="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--app-border)] text-lg"
+            (click)="shareProduct()"
+            [attr.aria-label]="'common.share' | translate"
+          >
+            ↗
+          </button>
+        </div>
+
+        <a
+          [href]="whatsappLink"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-6 font-bold text-emerald-500 transition hover:bg-emerald-500/20"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5 w-5">
+            <path d="M20 11.4C20 16 16.3 19.7 11.7 19.7C10.2 19.7 8.8 19.3 7.5 18.6L4.3 19.5L5.2 16.5C4.5 15.2 4.1 13.8 4.1 12.3C4.1 7.7 7.8 4 12.4 4C17 4 20.7 7.7 20.7 12.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          {{ 'productDetails.askWhatsapp' | translate }}
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-12">
+      <div class="flex gap-6 border-b border-[var(--app-border)]">
+        <button
+          type="button"
+          class="border-b-2 pb-3 text-sm font-bold uppercase tracking-wide transition"
+          [style.borderColor]="activeTab() === 'description' ? 'var(--accent)' : 'transparent'"
+          [style.color]="activeTab() === 'description' ? 'var(--app-text)' : 'var(--app-text-soft)'"
+          (click)="setTab('description')"
+        >
+          {{ 'productDetails.description' | translate }}
+        </button>
+        <button
+          type="button"
+          class="border-b-2 pb-3 text-sm font-bold uppercase tracking-wide transition"
+          [style.borderColor]="activeTab() === 'specifications' ? 'var(--accent)' : 'transparent'"
+          [style.color]="activeTab() === 'specifications' ? 'var(--app-text)' : 'var(--app-text-soft)'"
+          (click)="setTab('specifications')"
+        >
+          {{ 'productDetails.specifications' | translate }} ({{ product.specifications.length }})
+        </button>
+      </div>
+
+      <div class="py-6">
+        @if (activeTab() === 'description') {
+          <p class="max-w-3xl leading-relaxed text-[var(--app-text-soft)]">{{ displayDescription }}</p>
+        } @else {
+          @if (product.specifications.length) {
+            <div class="grid gap-3 sm:grid-cols-2">
+              @for (spec of product.specifications; track spec.id) {
+                <div class="flex justify-between rounded-lg border border-[var(--app-border)] px-4 py-3 text-sm">
+                  <span class="text-[var(--app-text-soft)]">{{ spec.key }}</span>
+                  <span class="font-semibold text-[var(--app-text)]">{{ spec.value }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <app-empty-state icon="📋" [title]="'common.noResults' | translate" />
+          }
+        }
+      </div>
+    </div>
+
+    @if (relatedProducts().length) {
+      <div class="mt-10">
+        <h2 class="mb-4 text-xl font-bold text-[var(--app-text)]">{{ 'productDetails.related' | translate }}</h2>
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-5">
+          @for (related of relatedProducts(); track related.id) {
+            <app-product-card [product]="related" [compact]="true" />
+          }
+        </div>
+      </div>
     }
-  </div>
+  }
 </section>

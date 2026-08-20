@@ -1,0 +1,20 @@
+<section class="mx-auto w-[92%] max-w-[1140px] py-10 max-sm:py-8">
+  <h1 class="m-0 text-[clamp(1.8rem,3vw,2.4rem)] font-bold text-[var(--app-text)]">{{ 'wishlist.title' | translate }}</h1>
+  <p class="mt-2 text-[var(--app-text-soft)]">{{ 'wishlist.subtitle' | translate }}</p>
+
+  @if (!wishlist.items().length) {
+    <div class="mt-8">
+      <app-empty-state icon="♡" [title]="'wishlist.empty' | translate">
+        <a routerLink="/products" class="mt-2 inline-flex rounded-xl bg-[var(--accent)] px-5 py-2.5 font-bold text-white">
+          {{ 'quote.emptyCta' | translate }}
+        </a>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="mt-6 grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
+      @for (product of wishlist.items(); track product.id) {
+        <app-product-card [product]="product" [listing]="true" />
+      }
+    </div>
+  }
+</section>

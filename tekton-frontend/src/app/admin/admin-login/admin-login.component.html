@@ -2,19 +2,32 @@
   <div class="w-full max-w-[420px] rounded-[18px] border border-white/15 bg-gradient-to-b from-white/[0.08] to-white/[0.03] p-6 text-white shadow-[0_14px_34px_rgba(0,0,0,0.22)]">
     <p class="m-0 text-sm uppercase tracking-[0.08em] text-[#f31a33]">Admin Access</p>
     <h1 class="mb-2 mt-1 text-3xl font-semibold">Sign In</h1>
-    <p class="m-0 text-sm text-[#bfc5d5]">Enter your admin key to access dashboard tools.</p>
+    <p class="m-0 text-sm text-[#bfc5d5]">Enter your admin credentials to access dashboard tools.</p>
 
     <form class="mt-5 grid gap-4" (ngSubmit)="onSubmit()">
-      <label class="grid gap-1.5 text-sm" for="admin-key">
-        <span class="font-semibold text-[#e9edf6]">Admin Key</span>
+      <label class="grid gap-1.5 text-sm" for="admin-username">
+        <span class="font-semibold text-[#e9edf6]">Username</span>
         <input
-          id="admin-key"
-          name="adminKey"
+          id="admin-username"
+          name="username"
+          type="text"
+          autocomplete="username"
+          [(ngModel)]="username"
+          class="rounded-[11px] border border-white/20 bg-[#0e1422] px-3.5 py-2.5 text-[0.95rem] text-[#f5f7fc] outline-none placeholder:text-[#8e97ac] focus:border-[#f31a33] focus:shadow-[0_0_0_2px_rgba(243,26,51,0.2)]"
+          placeholder="admin"
+        />
+      </label>
+
+      <label class="grid gap-1.5 text-sm" for="admin-password">
+        <span class="font-semibold text-[#e9edf6]">Password</span>
+        <input
+          id="admin-password"
+          name="password"
           type="password"
           autocomplete="current-password"
-          [(ngModel)]="adminKey"
+          [(ngModel)]="password"
           class="rounded-[11px] border border-white/20 bg-[#0e1422] px-3.5 py-2.5 text-[0.95rem] text-[#f5f7fc] outline-none placeholder:text-[#8e97ac] focus:border-[#f31a33] focus:shadow-[0_0_0_2px_rgba(243,26,51,0.2)]"
-          placeholder="Enter admin key"
+          placeholder="Enter password"
         />
       </label>
 

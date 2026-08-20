@@ -1,0 +1,52 @@
+@if (totalPagesSignal() > 1) {
+  <nav class="flex items-center justify-center gap-1.5" aria-label="Pagination">
+    <button
+      type="button"
+      class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-[var(--app-border)] px-2 text-sm text-[var(--app-text)] transition hover:bg-[var(--app-card-bg-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+      [disabled]="pageSignal() === 1"
+      (click)="goTo(pageSignal() - 1)"
+      aria-label="Previous page"
+    >
+      ‹
+    </button>
+
+    @if (visiblePages()[0] > 1) {
+      <button type="button" class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg text-sm text-[var(--app-text-soft)] hover:bg-[var(--app-card-bg-strong)]" (click)="goTo(1)">1</button>
+      @if (visiblePages()[0] > 2) {
+        <span class="px-1 text-[var(--app-text-soft)]">…</span>
+      }
+    }
+
+    @for (p of visiblePages(); track p) {
+      <button
+        type="button"
+        class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm transition"
+        [style.background]="p === pageSignal() ? 'var(--accent)' : 'transparent'"
+        [style.color]="p === pageSignal() ? '#fff' : 'var(--app-text-soft)'"
+        (click)="goTo(p)"
+        [attr.aria-current]="p === pageSignal() ? 'page' : null"
+      >
+        {{ p }}
+      </button>
+    }
+
+    @if (visiblePages()[visiblePages().length - 1] < totalPagesSignal()) {
+      @if (visiblePages()[visiblePages().length - 1] < totalPagesSignal() - 1) {
+        <span class="px-1 text-[var(--app-text-soft)]">…</span>
+      }
+      <button type="button" class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg text-sm text-[var(--app-text-soft)] hover:bg-[var(--app-card-bg-strong)]" (click)="goTo(totalPagesSignal())">
+        {{ totalPagesSignal() }}
+      </button>
+    }
+
+    <button
+      type="button"
+      class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-[var(--app-border)] px-2 text-sm text-[var(--app-text)] transition hover:bg-[var(--app-card-bg-strong)] disabled:cursor-not-allowed disabled:opacity-40"
+      [disabled]="pageSignal() === totalPagesSignal()"
+      (click)="goTo(pageSignal() + 1)"
+      aria-label="Next page"
+    >
+      ›
+    </button>
+  </nav>
+}

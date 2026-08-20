@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, Validators, FormBuilder } from '@angular/forms';
-import { Router } from '@angular/router';
 import {
   catchError,
   finalize,
+  forkJoin,
   from,
   map,
   mergeMap,
@@ -17,8 +17,11 @@ import { ProductImageType } from '../../core/enums/product-image-type.enum';
 import { ProductCreate } from '../../core/models/product-create.model';
 import { ProductImage } from '../../core/models/product-image.model';
 import { Product } from '../../core/models/product.model';
+import { Category } from '../../core/models/category.model';
+import { Brand } from '../../core/models/brand.model';
 import { ProductSpecification } from '../../core/models/product-specification.model';
-import { AdminService } from '../../core/services/admin.service';
+import { CategoryService } from '../../core/services/category.service';
+import { BrandService } from '../../core/services/brand.service';
 import { ProductService } from '../../core/services/product.service';
 
 interface ImageUploadResult {
@@ -28,14 +31,17 @@ interface ImageUploadResult {
 }
 
 @Component({
-  selector: 'app-admin-dashboard',
+  selector: 'app-admin-products',
   standalone: true,
   imports: [CommonModule, FormsModule, ReactiveFormsModule],
-  templateUrl: './admin-dashboard.component.html',
-  styleUrl: './admin-dashboard.component.scss',
+  templateUrl: './admin-products.component.html',
+  styleUrl: './admin-products.component.scss',
 })
-export class AdminDashboardComponent implements OnInit {
+export class AdminProductsComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
+  private readonly productService = inject(ProductService);
+  private readonly categoryService = inject(CategoryService);
+  private readonly brandService = inject(BrandService);
   private readonly imageUploadTimeoutMs = 45000;
   private readonly imageUploadConcurrency = 3;
 
@@ -51,9 +57,12 @@ export class AdminDashboardComponent implements OnInit {
 
   protected readonly productForm = this.formBuilder.nonNullable.group({
     name: ['', [Validators.required]],
+    nameAr: [''],
     productNumber: ['', [Validators.required]],
     description: ['', [Validators.required]],
-    category: ['', [Validators.required]],
+    descriptionAr: [''],
+    categoryId: this.formBuilder.control<number | null>(null),
+    brandId: this.formBuilder.control<number | null>(null),
     carModel: ['', [Validators.required]],
     isFeatured: [false],
     isOnOffer: [false],
@@ -65,6 +74,8 @@ export class AdminDashboardComponent implements OnInit {
   });
 
   protected products: Product[] = [];
+  protected categories: Category[] = [];
+  protected brands: Brand[] = [];
   protected selectedProduct: Product | null = null;
   protected selectedProductId: number | null = null;
   protected editingSpecificationId: number | null = null;
@@ -79,16 +90,10 @@ export class AdminDashboardComponent implements OnInit {
   protected imageUploadProgressMessage = '';
   protected statusMessage = '';
   protected errorMessage = '';
-  protected isSyncingProducts = false;
   protected productSearchTerm = '';
 
-  constructor(
-    private readonly productService: ProductService,
-    private readonly adminService: AdminService,
-    private readonly router: Router,
-  ) {}
-
   public ngOnInit(): void {
+    this.loadReferenceData();
     this.loadProducts();
   }
 
@@ -107,7 +112,7 @@ export class AdminDashboardComponent implements OnInit {
     }
 
     return this.products.filter((product) =>
-      `${product.name} ${product.productNumber} ${product.category} ${product.carModel}`
+      `${product.name} ${product.productNumber} ${product.category?.name ?? ''} ${product.carModel}`
         .toLowerCase()
         .includes(query),
     );
@@ -121,9 +126,12 @@ export class AdminDashboardComponent implements OnInit {
     this.selectedImageType = ProductImageType.Gallery;
     this.productForm.reset({
       name: '',
+      nameAr: '',
       productNumber: '',
       description: '',
-      category: '',
+      descriptionAr: '',
+      categoryId: null,
+      brandId: null,
       carModel: '',
       isFeatured: false,
       isOnOffer: false,
@@ -139,9 +147,12 @@ export class AdminDashboardComponent implements OnInit {
     this.resetSelectedImageFiles();
     this.productForm.setValue({
       name: product.name,
+      nameAr: product.nameAr ?? '',
       productNumber: product.productNumber,
       description: product.description,
-      category: product.category,
+      descriptionAr: product.descriptionAr ?? '',
+      categoryId: product.categoryId,
+      brandId: product.brandId,
       carModel: product.carModel,
       isFeatured: product.isFeatured,
       isOnOffer: product.isOnOffer,
@@ -161,41 +172,17 @@ export class AdminDashboardComponent implements OnInit {
     const payload: ProductCreate = this.productForm.getRawValue();
 
     if (!this.selectedProductId) {
-      const optimisticId = -Date.now();
-      const optimisticProduct: Product = {
-        id: optimisticId,
-        name: payload.name,
-        productNumber: payload.productNumber,
-        description: payload.description,
-        category: payload.category,
-        carModel: payload.carModel,
-        isFeatured: payload.isFeatured,
-        isOnOffer: payload.isOnOffer,
-        createdAt: new Date().toISOString(),
-        images: [],
-        specifications: [],
-      };
-
-      this.products = [optimisticProduct, ...this.products];
-      this.editProduct(optimisticProduct);
       this.statusMessage = 'Saving product...';
 
       this.productService.createProduct(payload).subscribe({
         next: (createdProduct) => {
           this.statusMessage = 'Product created successfully.';
           this.isSavingProduct = false;
-          this.products = this.products.map((product) =>
-            product.id === optimisticId ? createdProduct : product,
-          );
+          this.products = [createdProduct, ...this.products];
           this.editProduct(createdProduct);
         },
         error: () => {
-          this.products = this.products.filter((product) => product.id !== optimisticId);
-          if (this.selectedProductId === optimisticId) {
-            this.selectedProduct = null;
-            this.selectedProductId = null;
-          }
-          this.errorMessage = 'Failed to create product. Check admin key and try again.';
+          this.errorMessage = 'Failed to create product. Please try again.';
           this.isSavingProduct = false;
         },
       });
@@ -203,22 +190,16 @@ export class AdminDashboardComponent implements OnInit {
     }
 
     const productId = this.selectedProductId;
-    const previousProduct = this.products.find((product) => product.id === productId) ?? null;
-    this.updateProductInState(productId, (product) => ({ ...product, ...payload }));
-    this.syncSelectedProduct(productId);
     this.statusMessage = 'Saving changes...';
 
     this.productService.updateProduct(productId, payload).subscribe({
       next: () => {
         this.statusMessage = 'Product updated successfully.';
         this.isSavingProduct = false;
+        this.syncProductFromServer(productId);
       },
       error: () => {
-        if (previousProduct) {
-          this.updateProductInState(productId, () => previousProduct);
-          this.syncSelectedProduct(productId);
-        }
-        this.errorMessage = 'Failed to update product. Check admin key and try again.';
+        this.errorMessage = 'Failed to update product. Please try again.';
         this.isSavingProduct = false;
       },
     });
@@ -245,7 +226,7 @@ export class AdminDashboardComponent implements OnInit {
         }
       },
       error: () => {
-        this.errorMessage = 'Failed to delete product. Check admin key and try again.';
+        this.errorMessage = 'Failed to delete product. Please try again.';
       },
     });
   }
@@ -316,14 +297,6 @@ export class AdminDashboardComponent implements OnInit {
       )
       .subscribe({
         next: () => {
-          if (uploadedImages.length) {
-            this.updateProductInState(productId, (product) => ({
-              ...product,
-              images: [...product.images, ...uploadedImages],
-            }));
-            this.syncSelectedProduct(productId);
-          }
-
           const successCount = uploadedImages.length;
           const failedCount = failedFileNames.length;
 
@@ -336,7 +309,7 @@ export class AdminDashboardComponent implements OnInit {
             this.errorMessage = `${failedCount} file(s) failed to upload. Please retry failed files.`;
           } else {
             this.statusMessage = '';
-            this.errorMessage = 'Failed to upload image(s). Check admin key, file format, and connection.';
+            this.errorMessage = 'Failed to upload image(s). Check file format and connection.';
           }
 
           this.syncProductFromServer(productId);
@@ -363,13 +336,7 @@ export class AdminDashboardComponent implements OnInit {
       next: () => {
         this.updatingImageIds.delete(image.id);
         this.statusMessage = 'Image updated successfully.';
-        this.updateProductInState(productId, (product) => ({
-          ...product,
-          images: product.images.map((item) =>
-            item.id === image.id ? { ...item, imageType: nextImageType } : item,
-          ),
-        }));
-        this.syncSelectedProduct(productId);
+        this.syncProductFromServer(productId);
       },
       error: () => {
         this.updatingImageIds.delete(image.id);
@@ -391,11 +358,7 @@ export class AdminDashboardComponent implements OnInit {
       next: () => {
         this.deletingImageIds.delete(image.id);
         this.statusMessage = 'Image deleted successfully.';
-        this.updateProductInState(productId, (product) => ({
-          ...product,
-          images: product.images.filter((item) => item.id !== image.id),
-        }));
-        this.syncSelectedProduct(productId);
+        this.syncProductFromServer(productId);
       },
       error: () => {
         this.deletingImageIds.delete(image.id);
@@ -427,41 +390,34 @@ export class AdminDashboardComponent implements OnInit {
     this.clearMessages();
     this.isSavingSpecification = true;
     const payload = this.specificationForm.getRawValue();
+    const productId = this.selectedProductId;
 
     if (this.editingSpecificationId) {
-      const specificationId = this.editingSpecificationId;
       this.productService.updateSpecification(this.editingSpecificationId, payload).subscribe({
         next: () => {
           this.statusMessage = 'Specification updated successfully.';
           this.isSavingSpecification = false;
           this.editingSpecificationId = null;
           this.specificationForm.reset({ key: '', value: '' });
-          this.updateSpecificationsInState((specification) =>
-            specification.id === specificationId ? { ...specification, ...payload } : specification,
-          );
+          this.syncProductFromServer(productId);
         },
         error: () => {
-          this.errorMessage = 'Failed to update specification. Check admin key and try again.';
+          this.errorMessage = 'Failed to update specification. Please try again.';
           this.isSavingSpecification = false;
         },
       });
       return;
     }
 
-    const productId = this.selectedProductId;
-    this.productService.addSpecification(this.selectedProductId, payload).subscribe({
-      next: (specification) => {
+    this.productService.addSpecification(productId, payload).subscribe({
+      next: () => {
         this.statusMessage = 'Specification added successfully.';
         this.isSavingSpecification = false;
         this.specificationForm.reset({ key: '', value: '' });
-        this.updateProductInState(productId, (product) => ({
-          ...product,
-          specifications: [...product.specifications, specification],
-        }));
-        this.syncSelectedProduct(productId);
+        this.syncProductFromServer(productId);
       },
       error: () => {
-        this.errorMessage = 'Failed to add specification. Check admin key and try again.';
+        this.errorMessage = 'Failed to add specification. Please try again.';
         this.isSavingSpecification = false;
       },
     });
@@ -478,24 +434,18 @@ export class AdminDashboardComponent implements OnInit {
     this.productService.deleteSpecification(specification.id).subscribe({
       next: () => {
         this.statusMessage = 'Specification deleted successfully.';
-        this.updateSpecificationsInState((item) => item.id === specification.id ? null : item);
         if (productId) {
-          this.syncSelectedProduct(productId);
+          this.syncProductFromServer(productId);
         }
       },
       error: () => {
-        this.errorMessage = 'Failed to delete specification. Check admin key and try again.';
+        this.errorMessage = 'Failed to delete specification. Please try again.';
       },
     });
   }
 
   protected getImageUrl(imageUrl: string): string {
     return this.productService.getImageUrl(imageUrl);
-  }
-
-  protected logout(): void {
-    this.adminService.logout();
-    void this.router.navigateByUrl('/admin-login');
   }
 
   protected onProductSearchInput(event: Event): void {
@@ -506,31 +456,23 @@ export class AdminDashboardComponent implements OnInit {
     this.productSearchTerm = '';
   }
 
+  private loadReferenceData(): void {
+    forkJoin({
+      categories: this.categoryService.getAll(),
+      brands: this.brandService.getAll(),
+    }).subscribe(({ categories, brands }) => {
+      this.categories = categories;
+      this.brands = brands;
+    });
+  }
+
   private loadProducts(selectedProductId?: number): void {
-    const cachedProducts = this.productService.getCachedProductsSnapshot();
-    if (cachedProducts.length) {
-      this.products = cachedProducts;
-      this.isLoading = false;
-      this.isSyncingProducts = true;
+    this.isLoading = true;
 
-      const cachedTargetId = selectedProductId ?? this.selectedProductId;
-      if (cachedTargetId) {
-        const cachedMatchedProduct =
-          this.products.find((product) => product.id === cachedTargetId) ?? null;
-        if (cachedMatchedProduct) {
-          this.editProduct(cachedMatchedProduct);
-        }
-      }
-    } else {
-      this.isLoading = true;
-      this.isSyncingProducts = false;
-    }
-
-    this.productService.refreshAllProductsFromServer().pipe(timeout(12000)).subscribe({
-      next: (products) => {
-        this.products = products;
+    this.productService.getProducts({ pageSize: 500, sort: 'newest' }).pipe(timeout(12000)).subscribe({
+      next: (result) => {
+        this.products = result.items;
         this.isLoading = false;
-        this.isSyncingProducts = false;
 
         const targetId = selectedProductId ?? this.selectedProductId;
         if (!targetId) {
@@ -547,7 +489,6 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: () => {
         this.isLoading = false;
-        this.isSyncingProducts = false;
         this.errorMessage = 'Failed to load products.';
       },
     });
@@ -563,19 +504,6 @@ export class AdminDashboardComponent implements OnInit {
     if (this.imageFileInput?.nativeElement) {
       this.imageFileInput.nativeElement.value = '';
     }
-  }
-
-  private updateProductInState(productId: number, updater: (product: Product) => Product): void {
-    this.products = this.products.map((product) => (product.id === productId ? updater(product) : product));
-  }
-
-  private syncSelectedProduct(productId: number): void {
-    const updatedProduct = this.products.find((product) => product.id === productId) ?? null;
-    if (!updatedProduct) {
-      return;
-    }
-
-    this.selectedProduct = updatedProduct;
   }
 
   private syncProductFromServer(productId: number): void {
@@ -600,26 +528,9 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: () => {
         if (!this.errorMessage) {
-          this.errorMessage = 'Images may be uploaded, but refresh was not completed. Please reload if needed.';
+          this.errorMessage = 'Change may have saved, but refresh was not completed. Please reload if needed.';
         }
       },
     });
-  }
-
-  private updateSpecificationsInState(
-    updater: (specification: ProductSpecification) => ProductSpecification | null,
-  ): void {
-    if (!this.selectedProductId) {
-      return;
-    }
-
-    this.updateProductInState(this.selectedProductId, (product) => ({
-      ...product,
-      specifications: product.specifications
-        .map((specification) => updater(specification))
-        .filter((specification): specification is ProductSpecification => specification !== null),
-    }));
-
-    this.syncSelectedProduct(this.selectedProductId);
   }
 }

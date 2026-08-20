@@ -1,7 +1,13 @@
-<app-navbar />
+@if (!isAdminRoute()) {
+  <app-navbar />
+}
 
 <main class="min-h-[40vh]">
   <router-outlet />
 </main>
 
-<app-footer />
+@if (!isAdminRoute()) {
+  <app-footer />
+}
+
+<app-toast-host />

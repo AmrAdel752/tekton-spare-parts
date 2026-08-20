@@ -1,13 +1,16 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { Product } from '../../core/models/product.model';
 import { ProductService } from '../../core/services/product.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { ProductCardComponent } from '../../shared/product-card/product-card.component';
 import { SectionTitleComponent } from '../../shared/section-title/section-title.component';
+import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
+import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-offers',
   standalone: true,
-  imports: [ProductCardComponent, SectionTitleComponent],
+  imports: [ProductCardComponent, SectionTitleComponent, TranslatePipe, SkeletonComponent, EmptyStateComponent],
   templateUrl: './offers.component.html',
   styleUrl: './offers.component.scss',
 })

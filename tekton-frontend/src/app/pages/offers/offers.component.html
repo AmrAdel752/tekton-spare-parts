@@ -1,19 +1,20 @@
 <section class="offers-page mx-auto w-[92%] max-w-[1140px] py-10 max-sm:py-8">
-  <app-section-title
-    title="Current Offers"
-    subtitle="Special prices on selected heavy duty spare parts"
-  />
+  <app-section-title title="Current Offers" subtitle="Special prices on selected spare parts" />
 
   @if (isLoading()) {
-    <p class="m-0 px-0 py-2 text-[#b3b8c5]">Loading offers...</p>
+    <div class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
+      @for (skeleton of [1,2,3]; track skeleton) {
+        <app-skeleton height="320px" />
+      }
+    </div>
   } @else if (hasError()) {
-    <p class="m-0 px-0 py-2 text-[#b3b8c5]">Unable to load offers right now.</p>
+    <app-empty-state icon="⚠️" [title]="'common.error' | translate" />
   } @else if (!offers().length) {
-    <p class="m-0 px-0 py-2 text-[#b3b8c5]">No offers available at the moment.</p>
+    <app-empty-state icon="🏷️" [title]="'common.noResults' | translate" />
   } @else {
     <div class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
       @for (product of offers(); track product.id) {
-        <app-product-card [product]="product" />
+        <app-product-card [product]="product" [listing]="true" />
       }
     </div>
   }

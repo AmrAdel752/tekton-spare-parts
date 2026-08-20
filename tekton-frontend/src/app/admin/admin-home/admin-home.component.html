@@ -1,0 +1,118 @@
+<h1 class="m-0 text-2xl font-bold text-white">Dashboard</h1>
+<p class="mt-1 text-sm text-[#9aa1b3]">Overview of your catalog and incoming leads.</p>
+
+@if (isLoading()) {
+  <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    @for (skeleton of [1,2,3,4]; track skeleton) {
+      <app-skeleton height="90px" />
+    }
+  </div>
+} @else if (summary(); as data) {
+  <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-[#9aa1b3]">Products</p>
+      <p class="mt-1 text-3xl font-black text-white">{{ data.totalProducts }}</p>
+    </div>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-[#9aa1b3]">Featured</p>
+      <p class="mt-1 text-3xl font-black text-white">{{ data.featuredProducts }}</p>
+    </div>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-[#9aa1b3]">On Offer</p>
+      <p class="mt-1 text-3xl font-black text-white">{{ data.productsOnOffer }}</p>
+    </div>
+    <a routerLink="../quote-requests" class="rounded-2xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-4 transition hover:bg-[var(--accent)]/20">
+      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-[#ffc2c9]">New Quote Requests</p>
+      <p class="mt-1 text-3xl font-black text-white">{{ data.newQuoteRequests }}</p>
+    </a>
+  </div>
+
+  <div class="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-[#9aa1b3]">Total Quote Requests</p>
+      <p class="mt-1 text-2xl font-bold text-white">{{ data.totalQuoteRequests }}</p>
+    </div>
+    <a routerLink="../contact-messages" class="rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:bg-white/10">
+      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-[#9aa1b3]">Unread Messages</p>
+      <p class="mt-1 text-2xl font-bold text-white">{{ data.unreadContactMessages }}</p>
+    </a>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-[#9aa1b3]">Newsletter Subscribers</p>
+      <p class="mt-1 text-2xl font-bold text-white">{{ data.newsletterSubscribers }}</p>
+    </div>
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
+      <p class="m-0 text-xs font-semibold uppercase tracking-wide text-[#9aa1b3]">Categories / Brands</p>
+      <p class="mt-1 text-2xl font-bold text-white">{{ data.totalCategories }} / {{ data.totalBrands }}</p>
+    </div>
+  </div>
+
+  <div class="mt-6 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+      <h2 class="m-0 text-sm font-bold uppercase tracking-wide text-[#9aa1b3]">Quote Requests — Last 6 Months</h2>
+      <div class="mt-6 flex h-40 items-end gap-3">
+        @for (month of data.quoteRequestsByMonth; track month.label) {
+          <div class="flex flex-1 flex-col items-center gap-2">
+            <div class="flex h-32 w-full items-end">
+              <div
+                class="w-full rounded-t-md bg-gradient-to-t from-[#b3091a] to-[#f71e34]"
+                [style.height]="barHeight(month.count, maxMonthlyCount())"
+                [title]="month.count + ' requests'"
+              ></div>
+            </div>
+            <span class="text-xs text-[#9aa1b3]">{{ month.label }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-white/10 bg-white/5 p-5">
+      <h2 class="m-0 text-sm font-bold uppercase tracking-wide text-[#9aa1b3]">Most Requested Parts</h2>
+      <div class="mt-4 grid gap-3">
+        @for (product of data.mostRequestedProducts; track product.productId) {
+          <div>
+            <div class="flex justify-between text-xs">
+              <span class="truncate text-white">{{ product.name }}</span>
+              <span class="text-[#9aa1b3]">{{ product.requestCount }}</span>
+            </div>
+            <div class="mt-1 h-2 rounded-full bg-white/10">
+              <div
+                class="h-2 rounded-full bg-[var(--accent)]"
+                [style.width]="barHeight(product.requestCount, maxRequestCount())"
+              ></div>
+            </div>
+          </div>
+        } @empty {
+          <p class="m-0 text-sm text-[#9aa1b3]">No quote requests yet.</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-6 rounded-2xl border border-white/10 bg-white/5 p-5">
+    <h2 class="m-0 text-sm font-bold uppercase tracking-wide text-[#9aa1b3]">Recent Quote Requests</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full min-w-[500px] text-start text-sm">
+        <thead>
+          <tr class="text-[#9aa1b3]">
+            <th class="pb-2 text-start font-semibold">Customer</th>
+            <th class="pb-2 text-start font-semibold">Items</th>
+            <th class="pb-2 text-start font-semibold">Status</th>
+            <th class="pb-2 text-start font-semibold">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (request of data.recentQuoteRequests; track request.id) {
+            <tr class="border-t border-white/10">
+              <td class="py-2 text-white">{{ request.customerName }}</td>
+              <td class="py-2 text-[#c3c9d9]">{{ request.itemCount }}</td>
+              <td class="py-2 text-[#c3c9d9]">{{ request.status }}</td>
+              <td class="py-2 text-[#c3c9d9]">{{ request.createdAt | date: 'mediumDate' }}</td>
+            </tr>
+          } @empty {
+            <tr><td class="py-3 text-[#9aa1b3]">No quote requests yet.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

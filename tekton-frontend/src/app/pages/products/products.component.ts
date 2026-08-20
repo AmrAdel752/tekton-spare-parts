@@ -1,119 +1,154 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { Brand } from '../../core/models/brand.model';
+import { Category } from '../../core/models/category.model';
 import { Product } from '../../core/models/product.model';
+import { BrandService } from '../../core/services/brand.service';
+import { CategoryService } from '../../core/services/category.service';
 import { ProductService } from '../../core/services/product.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 import { ProductCardComponent } from '../../shared/product-card/product-card.component';
 import { SectionTitleComponent } from '../../shared/section-title/section-title.component';
+import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
+import { EmptyStateComponent } from '../../shared/ui/empty-state/empty-state.component';
+import { PaginationComponent } from '../../shared/ui/pagination/pagination.component';
+
+type SortOption = 'newest' | 'oldest' | 'name';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [ProductCardComponent, SectionTitleComponent],
+  imports: [
+    ProductCardComponent,
+    SectionTitleComponent,
+    FormsModule,
+    TranslatePipe,
+    SkeletonComponent,
+    EmptyStateComponent,
+    PaginationComponent,
+  ],
   templateUrl: './products.component.html',
   styleUrl: './products.component.scss',
 })
 export class ProductsComponent implements OnInit {
-  public readonly products = signal<Product[]>([]);
-  public readonly filteredProducts = signal<Product[]>([]);
-  public readonly categories = signal<string[]>([]);
-  public readonly carModels = signal<string[]>([]);
-  public readonly productNumbers = signal<string[]>([]);
-  public readonly selectedCategory = signal('All');
-  public readonly selectedCarModel = signal('All');
-  public readonly selectedProductNumber = signal('All');
-  public readonly searchTerm = signal('');
-  public readonly isLoading = signal(true);
-  public readonly hasError = signal(false);
+  private readonly productService = inject(ProductService);
+  private readonly categoryService = inject(CategoryService);
+  private readonly brandService = inject(BrandService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
-  constructor(private readonly productService: ProductService) {}
+  protected readonly products = signal<Product[]>([]);
+  protected readonly categories = signal<Category[]>([]);
+  protected readonly brands = signal<Brand[]>([]);
+  protected readonly carModels = signal<string[]>([]);
+
+  protected readonly totalCount = signal(0);
+  protected readonly totalPages = signal(1);
+  protected readonly page = signal(1);
+
+  protected searchTerm = '';
+  protected selectedCategoryId: number | null = null;
+  protected selectedBrandId: number | null = null;
+  protected selectedCarModel = '';
+  protected sort: SortOption = 'newest';
+
+  protected readonly isLoading = signal(true);
+  protected readonly hasError = signal(false);
+  protected readonly isFiltersOpen = signal(false);
 
   ngOnInit(): void {
+    const query = this.route.snapshot.queryParamMap;
+    this.searchTerm = query.get('search') ?? '';
+    this.selectedCategoryId = query.get('categoryId') ? Number(query.get('categoryId')) : null;
+    this.selectedCarModel = query.get('carModel') ?? '';
+    this.page.set(query.get('page') ? Number(query.get('page')) : 1);
+
     forkJoin({
-      products: this.productService.getAllProducts(),
-      categories: this.productService.getCategories(),
+      categories: this.categoryService.getAll(),
+      brands: this.brandService.getAll(),
       carModels: this.productService.getCarModels(),
-      productNumbers: this.productService.getProductNumbers(),
     }).subscribe({
-      next: ({ products, categories, carModels, productNumbers }) => {
-        this.products.set(products);
-        this.categories.set(['All', ...categories]);
-        this.carModels.set(['All', ...carModels]);
-        this.productNumbers.set(['All', ...productNumbers]);
-        this.applyFilters();
-        this.isLoading.set(false);
+      next: ({ categories, brands, carModels }) => {
+        this.categories.set(categories);
+        this.brands.set(brands);
+        this.carModels.set(carModels);
+        this.loadProducts();
       },
       error: () => {
-        this.isLoading.set(false);
         this.hasError.set(true);
+        this.isLoading.set(false);
       },
     });
   }
 
-  public filterByCategory(category: string): void {
-    this.selectedCategory.set(category);
-    this.applyFilters();
+  protected loadProducts(): void {
+    this.isLoading.set(true);
+    this.hasError.set(false);
+
+    this.productService
+      .getProducts({
+        name: this.searchTerm,
+        categoryId: this.selectedCategoryId,
+        brandId: this.selectedBrandId,
+        carModel: this.selectedCarModel,
+        sort: this.sort,
+        page: this.page(),
+        pageSize: 12,
+      })
+      .subscribe({
+        next: (result) => {
+          this.products.set(result.items);
+          this.totalCount.set(result.totalCount);
+          this.totalPages.set(result.totalPages || 1);
+          this.isLoading.set(false);
+          this.syncQueryParams();
+        },
+        error: () => {
+          this.isLoading.set(false);
+          this.hasError.set(true);
+        },
+      });
   }
 
-  public onSearchInput(event: Event): void {
-    const value = (event.target as HTMLInputElement | null)?.value ?? '';
-    this.searchTerm.set(value);
-    this.applyFilters();
+  protected onFilterChange(): void {
+    this.page.set(1);
+    this.loadProducts();
   }
 
-  public onCarModelChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement | null)?.value ?? 'All';
-    this.selectedCarModel.set(value);
-    this.applyFilters();
+  protected onPageChange(page: number): void {
+    this.page.set(page);
+    this.loadProducts();
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
-  public onProductNumberChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement | null)?.value ?? 'All';
-    this.selectedProductNumber.set(value);
-    this.applyFilters();
+  protected clearFilters(): void {
+    this.searchTerm = '';
+    this.selectedCategoryId = null;
+    this.selectedBrandId = null;
+    this.selectedCarModel = '';
+    this.sort = 'newest';
+    this.onFilterChange();
   }
 
-  public clearSearch(): void {
-    this.searchTerm.set('');
-    this.applyFilters();
+  protected toggleFiltersPanel(): void {
+    this.isFiltersOpen.update((open) => !open);
   }
 
-  private applyFilters(): void {
-    const category = this.selectedCategory();
-    const carModel = this.selectedCarModel();
-    const productNumber = this.selectedProductNumber();
-    const query = this.normalize(this.searchTerm());
-
-    const results = this.products().filter((product) => {
-      const matchesCategory = category === 'All' || product.category === category;
-      const matchesCarModel = carModel === 'All' || product.carModel === carModel;
-      const matchesProductNumber =
-        productNumber === 'All' || product.productNumber === productNumber;
-
-      if (!matchesCategory || !matchesCarModel || !matchesProductNumber) {
-        return false;
-      }
-
-      if (!query) {
-        return true;
-      }
-
-      return this.getSearchableText(product).includes(query);
+  private syncQueryParams(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        search: this.searchTerm || null,
+        categoryId: this.selectedCategoryId || null,
+        carModel: this.selectedCarModel || null,
+        page: this.page() > 1 ? this.page() : null,
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
-
-    this.filteredProducts.set(results);
-  }
-
-  private getSearchableText(product: Product): string {
-    const specsText = product.specifications
-      .map((specification) => `${specification.key} ${specification.value}`)
-      .join(' ');
-
-    return this.normalize(
-      `${product.name} ${product.productNumber} ${product.description} ${product.category} ${product.carModel} ${specsText}`,
-    );
-  }
-
-  private normalize(value: string): string {
-    return value.toLowerCase().trim().replace(/\s+/g, ' ');
   }
 }

@@ -1,0 +1,51 @@
+<h1 class="m-0 text-2xl font-bold text-white">Contact Messages</h1>
+<p class="mt-1 text-sm text-[#9aa1b3]">Messages submitted through the contact form.</p>
+
+@if (isLoading()) {
+  <div class="mt-6 grid gap-3">
+    @for (skeleton of [1,2,3]; track skeleton) {
+      <app-skeleton height="60px" />
+    }
+  </div>
+} @else if (!messages().length) {
+  <div class="mt-6">
+    <app-empty-state icon="✉️" title="No messages yet" />
+  </div>
+} @else {
+  <div class="mt-6 grid gap-3">
+    @for (message of messages(); track message.id) {
+      <button
+        type="button"
+        class="w-full rounded-2xl border bg-white/5 p-4 text-start transition"
+        [style.borderColor]="message.isRead ? 'rgba(255,255,255,0.1)' : 'var(--accent)'"
+        (click)="open(message)"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="m-0 font-bold text-white">
+            {{ message.name }}
+            @if (!message.isRead) {
+              <span class="ms-2 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold uppercase text-white">New</span>
+            }
+          </p>
+          <span class="text-xs text-[#9aa1b3]">{{ message.createdAt | date: 'medium' }}</span>
+        </div>
+        <p class="m-0 mt-1 text-xs text-[#9aa1b3]">{{ message.email }} @if (message.phone) { · {{ message.phone }} }</p>
+        @if (message.subject) {
+          <p class="m-0 mt-1 text-sm font-semibold text-[#c3c9d9]">{{ message.subject }}</p>
+        }
+
+        @if (expandedId() === message.id) {
+          <p class="mt-2 border-t border-white/10 pt-2 text-sm text-[#c3c9d9]">{{ message.message }}</p>
+          <span
+            role="button"
+            tabindex="0"
+            class="mt-2 inline-flex text-xs font-semibold text-[#ff8a97] hover:text-[#ffb3bc]"
+            (click)="deleteMessage(message); $event.stopPropagation()"
+          >
+            Delete
+          </span>
+        }
+      </button>
+    }
+  </div>
+}

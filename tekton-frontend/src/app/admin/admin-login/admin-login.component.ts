@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AdminService } from '../../core/services/admin.service';
+import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-admin-login',
@@ -12,12 +12,13 @@ import { AdminService } from '../../core/services/admin.service';
   styleUrl: './admin-login.component.scss',
 })
 export class AdminLoginComponent {
-  protected adminKey = '';
+  protected username = '';
+  protected password = '';
   protected errorMessage = '';
   protected isSubmitting = false;
 
   constructor(
-    private readonly adminService: AdminService,
+    private readonly authService: AuthService,
     private readonly router: Router,
     private readonly route: ActivatedRoute,
   ) {}
@@ -27,24 +28,24 @@ export class AdminLoginComponent {
       return;
     }
 
-    const normalizedKey = this.adminKey.trim();
-    if (!normalizedKey) {
-      this.errorMessage = 'Please enter admin key.';
+    if (!this.username.trim() || !this.password.trim()) {
+      this.errorMessage = 'Please enter your username and password.';
       return;
     }
 
     this.errorMessage = '';
     this.isSubmitting = true;
 
-    const isLoggedIn = this.adminService.login(normalizedKey);
-    this.isSubmitting = false;
-
-    if (!isLoggedIn) {
-      this.errorMessage = 'Invalid admin key.';
-      return;
-    }
-
-    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
-    void this.router.navigateByUrl(returnUrl || '/admin-dashboard');
+    this.authService.login(this.username.trim(), this.password).subscribe({
+      next: () => {
+        this.isSubmitting = false;
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        void this.router.navigateByUrl(returnUrl || '/admin/dashboard');
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.errorMessage = 'Invalid username or password.';
+      },
+    });
   }
 }

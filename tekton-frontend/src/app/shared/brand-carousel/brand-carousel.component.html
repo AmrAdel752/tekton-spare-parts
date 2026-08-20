@@ -1,12 +1,14 @@
-<div class="brand-carousel overflow-hidden rounded-[14px] border border-[#d9deea] bg-white">
-  <div class="flex w-max animate-[brand-scroll_34s_linear_infinite]">
-    @for (brand of loopedBrands; track $index + '-' + brand.name) {
-      <article
-        class="flex h-[84px] w-44 min-w-44 items-center justify-center border-r border-[#e5e9f1] bg-white p-3"
-        [attr.aria-label]="brand.name"
-      >
-        <img [src]="brand.logo" [alt]="brand.name + ' logo'" loading="lazy" class="block max-h-12 max-w-full object-contain" />
-      </article>
-    }
+@if (brands().length) {
+  <div class="brand-carousel overflow-hidden rounded-[14px] border border-[#d9deea] bg-white">
+    <div class="flex w-max animate-[brand-scroll_34s_linear_infinite]">
+      @for (brand of loopedBrands(); track $index + '-' + brand.id) {
+        <article
+          class="flex h-[84px] w-44 min-w-44 items-center justify-center border-r border-[#e5e9f1] bg-white p-3"
+          [attr.aria-label]="brand.name"
+        >
+          <img [src]="productService.getImageUrl(brand.logoUrl)" [alt]="brand.name + ' logo'" loading="lazy" class="block max-h-12 max-w-full object-contain" />
+        </article>
+      }
+    </div>
   </div>
-</div>
+}

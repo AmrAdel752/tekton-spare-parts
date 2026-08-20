@@ -1,0 +1,63 @@
+<section class="mx-auto w-[92%] max-w-[1140px] py-10 max-sm:py-8">
+  <h1 class="m-0 text-[clamp(1.8rem,3vw,2.4rem)] font-bold text-[var(--app-text)]">{{ 'compare.title' | translate }}</h1>
+
+  @if (!compare.items().length) {
+    <div class="mt-8">
+      <app-empty-state icon="⇄" [title]="'compare.empty' | translate">
+        <a routerLink="/products" class="mt-2 inline-flex rounded-xl bg-[var(--accent)] px-5 py-2.5 font-bold text-white">
+          {{ 'quote.emptyCta' | translate }}
+        </a>
+      </app-empty-state>
+    </div>
+  } @else {
+    <div class="mt-6 overflow-x-auto">
+      <table class="w-full min-w-[600px] border-collapse text-sm">
+        <thead>
+          <tr>
+            <th class="w-40 border-b border-[var(--app-border)] p-3 text-start text-[var(--app-text-soft)]"></th>
+            @for (product of compare.items(); track product.id) {
+              <th class="border-b border-[var(--app-border)] p-3 text-start">
+                <img [src]="productService.getPrimaryImage(product)" [alt]="product.name" class="h-20 w-20 rounded-lg bg-white object-contain p-1" />
+                <p class="mt-2 font-bold text-[var(--app-text)]">{{ product.name }}</p>
+                <div class="mt-2 flex gap-2">
+                  <button type="button" class="rounded-lg bg-[var(--accent)] px-2 py-1 text-xs font-bold text-white" (click)="quoteCart.add(product)">
+                    {{ 'common.addToQuote' | translate }}
+                  </button>
+                  <button type="button" class="rounded-lg border border-[var(--app-border)] px-2 py-1 text-xs" (click)="compare.remove(product.id)">✕</button>
+                </div>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="border-b border-[var(--app-border)] p-3 font-semibold text-[var(--app-text-soft)]">{{ 'products.part' | translate }}</td>
+            @for (product of compare.items(); track product.id) {
+              <td class="border-b border-[var(--app-border)] p-3 text-[var(--app-text)]">{{ product.productNumber }}</td>
+            }
+          </tr>
+          <tr>
+            <td class="border-b border-[var(--app-border)] p-3 font-semibold text-[var(--app-text-soft)]">{{ 'products.brand' | translate }}</td>
+            @for (product of compare.items(); track product.id) {
+              <td class="border-b border-[var(--app-border)] p-3 text-[var(--app-text)]">{{ product.brand?.name || '—' }}</td>
+            }
+          </tr>
+          <tr>
+            <td class="border-b border-[var(--app-border)] p-3 font-semibold text-[var(--app-text-soft)]">{{ 'products.carModel' | translate }}</td>
+            @for (product of compare.items(); track product.id) {
+              <td class="border-b border-[var(--app-border)] p-3 text-[var(--app-text)]">{{ product.carModel || '—' }}</td>
+            }
+          </tr>
+          @for (key of specKeys(); track key) {
+            <tr>
+              <td class="border-b border-[var(--app-border)] p-3 font-semibold text-[var(--app-text-soft)]">{{ key }}</td>
+              @for (product of compare.items(); track product.id) {
+                <td class="border-b border-[var(--app-border)] p-3 text-[var(--app-text)]">{{ specValue(product.id, key) }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

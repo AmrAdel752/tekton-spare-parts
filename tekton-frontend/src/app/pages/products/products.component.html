@@ -1,87 +1,124 @@
-<section class="products-page mx-auto w-[92%] max-w-[1140px] py-10 max-sm:py-8">
-  <app-section-title
-    title="All Products"
-    subtitle="Explore complete spare parts catalog by category"
-  />
+<section class="products-page mx-auto w-[92%] max-w-[1240px] py-10 max-sm:py-8">
+  <app-section-title [title]="'products.title' | translate" [subtitle]="'products.subtitle' | translate" />
 
-  <div class="mb-4 flex flex-wrap items-end gap-3 max-sm:items-stretch">
-    <label class="grid min-w-[min(460px,100%)] flex-1 gap-1.5" for="products-search">
-      <span class="text-[0.84rem] font-semibold tracking-[0.02em] text-[#b8becc]">Search</span>
+  <div class="mb-5 flex flex-wrap items-center gap-3">
+    <label class="grid min-w-[min(420px,100%)] flex-1 gap-1.5">
       <input
-        id="products-search"
         type="search"
-        [value]="searchTerm()"
-        (input)="onSearchInput($event)"
-        placeholder="Name, category, description, specs..."
-        class="w-full rounded-[11px] border border-white/20 bg-white/5 px-3.5 py-2.5 text-[0.95rem] text-[#f5f7fc] outline-none placeholder:text-[#b8becc] focus:border-[#f31a33] focus:shadow-[0_0_0_2px_rgba(243,26,51,0.2)]"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="onFilterChange()"
+        [placeholder]="'nav.search' | translate"
+        class="w-full rounded-[11px] border border-white/20 bg-white/5 px-3.5 py-2.5 text-[0.95rem] text-[var(--app-text)] outline-none placeholder:text-[#b8becc] focus:border-[#f31a33] focus:shadow-[0_0_0_2px_rgba(243,26,51,0.2)]"
       />
     </label>
 
-    @if (searchTerm()) {
-      <button
-        type="button"
-        class="rounded-[11px] border border-white/25 bg-white/5 px-4 py-2.5 font-semibold text-[#f2f4f8]"
-        (click)="clearSearch()"
-      >
-        Clear
-      </button>
-    }
+    <select
+      class="rounded-[11px] border border-white/20 bg-white/5 px-3.5 py-2.5 text-[0.95rem] text-[var(--app-text)] outline-none focus:border-[#f31a33]"
+      [(ngModel)]="sort"
+      (ngModelChange)="onFilterChange()"
+    >
+      <option value="newest">{{ 'products.sortNewest' | translate }}</option>
+      <option value="oldest">{{ 'products.sortOldest' | translate }}</option>
+      <option value="name">{{ 'products.sortName' | translate }}</option>
+    </select>
+
+    <button
+      type="button"
+      class="rounded-[11px] border border-white/20 bg-white/5 px-4 py-2.5 font-semibold text-[var(--app-text)] lg:hidden"
+      (click)="toggleFiltersPanel()"
+    >
+      {{ 'products.filters' | translate }}
+    </button>
   </div>
 
-  <div class="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    <label class="grid gap-1.5 text-[0.84rem] font-semibold tracking-[0.02em] text-[#b8becc]">
-      <span>Car Model</span>
-      <select
-        class="rounded-[11px] border border-white/20 bg-white/5 px-3.5 py-2.5 text-[0.95rem] text-[#f5f7fc] outline-none focus:border-[#f31a33]"
-        [value]="selectedCarModel()"
-        (change)="onCarModelChange($event)"
-      >
-        @for (carModel of carModels(); track carModel) {
-          <option [value]="carModel">{{ carModel }}</option>
-        }
-      </select>
-    </label>
-
-    <label class="grid gap-1.5 text-[0.84rem] font-semibold tracking-[0.02em] text-[#b8becc]">
-      <span>Product Number</span>
-      <select
-        class="rounded-[11px] border border-white/20 bg-white/5 px-3.5 py-2.5 text-[0.95rem] text-[#f5f7fc] outline-none focus:border-[#f31a33]"
-        [value]="selectedProductNumber()"
-        (change)="onProductNumberChange($event)"
-      >
-        @for (productNumber of productNumbers(); track productNumber) {
-          <option [value]="productNumber">{{ productNumber }}</option>
-        }
-      </select>
-    </label>
-  </div>
-
-  @if (categories().length) {
-    <div class="mb-6 flex flex-wrap gap-3">
-      @for (category of categories(); track category) {
-        <button
-          type="button"
-          class="rounded-full border border-white/20 bg-white/5 px-4 py-2 font-semibold text-[#f2f4f8] transition [&.active]:border-transparent [&.active]:bg-gradient-to-b [&.active]:from-[#f31a33] [&.active]:to-[#b3091a] hover:border-transparent hover:bg-gradient-to-b hover:from-[#f31a33] hover:to-[#b3091a]"
-          [class.active]="selectedCategory() === category"
-          (click)="filterByCategory(category)"
-        >
-          {{ category }}
+  <div class="grid gap-6 lg:grid-cols-[240px_1fr]">
+    <aside
+      class="content-start gap-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-card-bg)] p-4 lg:sticky lg:top-24 lg:!grid"
+      [class.hidden]="!isFiltersOpen()"
+      [class.grid]="isFiltersOpen()"
+    >
+      <div class="flex items-center justify-between">
+        <h3 class="m-0 text-sm font-bold uppercase tracking-wide text-[var(--app-text)]">{{ 'products.filters' | translate }}</h3>
+        <button type="button" class="text-xs font-semibold text-[var(--accent)]" (click)="clearFilters()">
+          {{ 'products.clearFilters' | translate }}
         </button>
-      }
-    </div>
-  }
+      </div>
 
-  @if (isLoading()) {
-    <p class="m-0 px-0 py-2 text-[#b3b8c5]">Loading products...</p>
-  } @else if (hasError()) {
-    <p class="m-0 px-0 py-2 text-[#b3b8c5]">Unable to load products right now.</p>
-  } @else if (!filteredProducts().length) {
-    <p class="m-0 px-0 py-2 text-[#b3b8c5]">No products matched your filters.</p>
-  } @else {
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
-      @for (product of filteredProducts(); track product.id) {
-        <app-product-card [product]="product" [listing]="true" />
+      <label class="grid gap-1.5 text-[0.82rem] font-semibold text-[var(--app-text-soft)]">
+        <span>{{ 'products.category' | translate }}</span>
+        <select
+          class="rounded-lg border border-[var(--app-border)] bg-transparent px-3 py-2 text-sm text-[var(--app-text)]"
+          [(ngModel)]="selectedCategoryId"
+          (ngModelChange)="onFilterChange()"
+        >
+          <option [ngValue]="null">{{ 'common.all' | translate }}</option>
+          @for (category of categories(); track category.id) {
+            <option [ngValue]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="grid gap-1.5 text-[0.82rem] font-semibold text-[var(--app-text-soft)]">
+        <span>{{ 'products.brand' | translate }}</span>
+        <select
+          class="rounded-lg border border-[var(--app-border)] bg-transparent px-3 py-2 text-sm text-[var(--app-text)]"
+          [(ngModel)]="selectedBrandId"
+          (ngModelChange)="onFilterChange()"
+        >
+          <option [ngValue]="null">{{ 'common.all' | translate }}</option>
+          @for (brand of brands(); track brand.id) {
+            <option [ngValue]="brand.id">{{ brand.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="grid gap-1.5 text-[0.82rem] font-semibold text-[var(--app-text-soft)]">
+        <span>{{ 'products.carModel' | translate }}</span>
+        <select
+          class="rounded-lg border border-[var(--app-border)] bg-transparent px-3 py-2 text-sm text-[var(--app-text)]"
+          [(ngModel)]="selectedCarModel"
+          (ngModelChange)="onFilterChange()"
+        >
+          <option value="">{{ 'common.all' | translate }}</option>
+          @for (carModel of carModels(); track carModel) {
+            <option [value]="carModel">{{ carModel }}</option>
+          }
+        </select>
+      </label>
+    </aside>
+
+    <div>
+      @if (!isLoading() && !hasError()) {
+        <p class="mb-4 text-sm text-[var(--app-text-soft)]">{{ 'products.resultsCount' | translate: { count: totalCount() } }}</p>
+      }
+
+      @if (isLoading()) {
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
+          @for (skeleton of [1,2,3,4,5,6]; track skeleton) {
+            <div class="overflow-hidden rounded-[14px] border border-[var(--app-border)] p-4">
+              <app-skeleton height="200px" />
+              <div class="mt-3 grid gap-2">
+                <app-skeleton height="14px" width="60%" />
+                <app-skeleton height="20px" width="80%" />
+              </div>
+            </div>
+          }
+        </div>
+      } @else if (hasError()) {
+        <app-empty-state icon="⚠️" [title]="'common.error' | translate" />
+      } @else if (!products().length) {
+        <app-empty-state icon="🔍" [title]="'common.noResults' | translate" />
+      } @else {
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-5">
+          @for (product of products(); track product.id) {
+            <app-product-card [product]="product" [listing]="true" />
+          }
+        </div>
+
+        <div class="mt-8">
+          <app-pagination [page]="page()" [totalPages]="totalPages()" (pageChange)="onPageChange($event)" />
+        </div>
       }
     </div>
-  }
+  </div>
 </section>

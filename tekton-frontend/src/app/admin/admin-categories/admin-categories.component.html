@@ -1,0 +1,60 @@
+<h1 class="m-0 text-2xl font-bold text-white">Categories</h1>
+<p class="mt-1 text-sm text-[#9aa1b3]">Manage the product categories used across the catalog.</p>
+
+<div class="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
+  <div class="overflow-x-auto rounded-2xl border border-white/10">
+    <table class="w-full min-w-[420px] text-sm">
+      <thead class="bg-white/5 text-[#9aa1b3]">
+        <tr>
+          <th class="p-3 text-start">Name</th>
+          <th class="p-3 text-start">Arabic</th>
+          <th class="p-3 text-start">Slug</th>
+          <th class="p-3 text-start">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (category of categories(); track category.id) {
+          <tr class="border-t border-white/10">
+            <td class="p-3 text-white">{{ category.name }}</td>
+            <td class="p-3 text-[#c3c9d9]" dir="rtl">{{ category.nameAr }}</td>
+            <td class="p-3 text-[#c3c9d9]">{{ category.slug }}</td>
+            <td class="p-3">
+              <button type="button" class="me-3 text-[var(--accent)]" (click)="edit(category)">Edit</button>
+              <button type="button" class="text-[#ff8a97]" (click)="delete(category)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="4" class="p-4 text-center text-[#9aa1b3]">No categories yet.</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="save()" class="grid content-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+    <h2 class="m-0 text-sm font-bold text-white">{{ editingId() ? 'Edit Category' : 'New Category' }}</h2>
+    <label class="grid gap-1 text-sm">
+      <span class="text-[#9aa1b3]">Name (English)</span>
+      <input formControlName="name" class="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-white" />
+    </label>
+    <label class="grid gap-1 text-sm">
+      <span class="text-[#9aa1b3]">Name (Arabic)</span>
+      <input formControlName="nameAr" dir="rtl" class="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-white" />
+    </label>
+    <label class="grid gap-1 text-sm">
+      <span class="text-[#9aa1b3]">Slug (optional)</span>
+      <input formControlName="slug" class="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-white" />
+    </label>
+    <label class="grid gap-1 text-sm">
+      <span class="text-[#9aa1b3]">Icon URL (optional)</span>
+      <input formControlName="iconUrl" class="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-white" />
+    </label>
+    <div class="flex gap-2">
+      <button type="submit" class="flex-1 rounded-lg bg-[var(--accent)] py-2 font-bold text-white">
+        {{ editingId() ? 'Update' : 'Create' }}
+      </button>
+      @if (editingId()) {
+        <button type="button" class="rounded-lg border border-white/15 px-4 text-white" (click)="cancelEdit()">Cancel</button>
+      }
+    </div>
+  </form>
+</div>

@@ -5,20 +5,36 @@
 >
   <a
     [routerLink]="['/products', product.id]"
-    [state]="{ product: product }"
     class="product-card__image-wrap relative flex min-h-[290px] items-center justify-center bg-[#f4f5f9] max-sm:min-h-[240px]"
     [class.product-card__image-wrap--compact]="compact"
   >
     @if (product.isOnOffer) {
       <span
-        class="absolute left-3 top-3 z-10 rounded-br-[9px] bg-gradient-to-b from-[#d81024] to-[#8d0914] px-3 py-1 text-[0.64rem] font-bold uppercase tracking-[0.04em] text-white"
+        class="absolute start-3 top-3 z-10 rounded-br-[9px] bg-gradient-to-b from-[#d81024] to-[#8d0914] px-3 py-1 text-[0.64rem] font-bold uppercase tracking-[0.04em] text-white"
         [class.product-card__badge--compact]="compact"
-        >Special Offer</span
+        >{{ 'products.specialOffer' | translate }}</span
       >
     }
+
+    <button
+      type="button"
+      class="absolute end-3 top-3 z-10 inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur transition hover:bg-black/55"
+      [class.text-[#ff3b52]]="wishlist.has(product.id)"
+      (click)="toggleWishlist($event)"
+      [attr.aria-label]="'common.addToWishlist' | translate"
+    >
+      <svg viewBox="0 0 24 24" [attr.fill]="wishlist.has(product.id) ? 'currentColor' : 'none'" aria-hidden="true" class="h-4 w-4">
+        <path
+          d="M12 20.5s-7.5-4.6-9.6-9.1C1.1 8.4 2.6 5 6 5c1.9 0 3.4 1.1 4.2 2.4L12 9.8l1.8-2.4C14.6 6.1 16.1 5 18 5c3.4 0 4.9 3.4 3.6 6.4C19.5 15.9 12 20.5 12 20.5z"
+          stroke="currentColor"
+          stroke-width="1.6"
+        />
+      </svg>
+    </button>
+
     <img
       [src]="primaryImage"
-      [alt]="product.name"
+      [alt]="displayName"
       class="mx-auto block h-auto max-h-[245px] w-[min(85%,330px)] object-contain max-sm:max-h-[200px]"
       [class.product-card__img--compact]="compact"
     />
@@ -26,42 +42,31 @@
 
   <div class="px-4 pb-5 pt-2 text-center" [class.product-card__body--compact]="compact" [class.product-card__body--listing]="listing">
     @if (!compact || listing) {
-      <span class="product-card__category text-[0.78rem] font-bold uppercase tracking-[0.05em] text-[#cb0e21]">{{ product.category }}</span>
+      <span class="product-card__category text-[0.78rem] font-bold uppercase tracking-[0.05em] text-[#cb0e21]">{{ product.category?.name }}</span>
     }
-    <h3 class="product-card__name mt-2 text-[clamp(1.7rem,2.6vw,2rem)] font-medium text-[#171b26]" [class.product-card__name--compact]="compact" [class.product-card__name--listing]="listing">{{ product.name }}</h3>
+    <h3 class="product-card__name mt-2 text-[clamp(1.7rem,2.6vw,2rem)] font-medium text-[#171b26]" [class.product-card__name--compact]="compact" [class.product-card__name--listing]="listing">{{ displayName }}</h3>
     @if (listing) {
       <p class="m-0 text-[0.92rem] font-semibold text-[#3b4354] product-card__model--listing">{{ product.carModel }}</p>
     } @else if (!compact) {
       <p class="m-0 text-[0.85rem] font-semibold text-[#3b4354]">{{ product.productNumber }} · {{ product.carModel }}</p>
-      <p class="product-card__description mx-auto min-h-12 max-w-[520px] text-base leading-relaxed text-[#565e6f]">{{ product.description }}</p>
+      <p class="product-card__description mx-auto min-h-12 max-w-[520px] text-base leading-relaxed text-[#565e6f]">{{ displayDescription }}</p>
     }
 
-    <a
-      class="mt-4 inline-flex min-w-[150px] items-center justify-center rounded-[14px] border border-white/30 bg-gradient-to-b from-[#f71e34] to-[#be0a1c] px-4 py-2.5 font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:brightness-105"
-      [class.product-card__cta--compact]="compact"
-      [class.product-card__cta--listing]="listing"
-      [routerLink]="['/products', product.id]"
-      [state]="{ product: product }"
-      >View Details</a
-    >
-
-    @if (listing) {
-      <div class="listing-reserve">
-        <a
-          class="listing-reserve__btn"
-          [routerLink]="['/products', product.id]"
-          [state]="{ product: product }"
-          fragment="reserve-product"
-        >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M6.5 6.5H17.5V17.5H6.5V6.5Z" stroke="currentColor" stroke-width="1.7" />
-            <path d="M8.5 12H15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-            <path d="M12 8.5V15.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-          </svg>
-          Reserve This Part
-        </a>
-        <span class="listing-reserve__meta">Quick reserve via Email or WhatsApp</span>
-      </div>
-    }
+    <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+      <a
+        class="inline-flex min-w-[130px] items-center justify-center rounded-[14px] border border-white/30 bg-gradient-to-b from-[#f71e34] to-[#be0a1c] px-4 py-2.5 font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:brightness-105"
+        [class.product-card__cta--compact]="compact"
+        [class.product-card__cta--listing]="listing"
+        [routerLink]="['/products', product.id]"
+        >{{ 'common.viewDetails' | translate }}</a
+      >
+      <button
+        type="button"
+        class="inline-flex min-w-[130px] items-center justify-center gap-1.5 rounded-[14px] border border-[#171b26]/15 bg-white px-4 py-2.5 font-bold text-[#171b26] transition duration-200 hover:-translate-y-0.5 hover:bg-[#f2f3f7]"
+        (click)="addToQuote($event)"
+      >
+        {{ 'common.addToQuote' | translate }}
+      </button>
+    </div>
   </div>
 </article>

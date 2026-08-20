@@ -1,0 +1,23 @@
+<h1 class="m-0 text-2xl font-bold text-white">Settings</h1>
+
+@if (session(); as user) {
+  <p class="mt-1 text-sm text-[#9aa1b3]">Signed in as <strong class="text-white">{{ user.username }}</strong> ({{ user.role }})</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 grid max-w-sm gap-3 rounded-2xl border border-white/10 bg-white/5 p-5">
+  <h2 class="m-0 text-sm font-bold text-white">Change Password</h2>
+
+  <label class="grid gap-1 text-sm">
+    <span class="text-[#9aa1b3]">Current Password</span>
+    <input type="password" formControlName="currentPassword" class="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-white" />
+  </label>
+
+  <label class="grid gap-1 text-sm">
+    <span class="text-[#9aa1b3]">New Password</span>
+    <input type="password" formControlName="newPassword" class="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-white" />
+  </label>
+
+  <button type="submit" [disabled]="isSubmitting()" class="rounded-lg bg-[var(--accent)] py-2 font-bold text-white disabled:opacity-60">
+    {{ isSubmitting() ? 'Saving...' : 'Update Password' }}
+  </button>
+</form>
