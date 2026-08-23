@@ -123,8 +123,13 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+}
 
-    using var scope = app.Services.CreateScope();
+// Applies pending migrations and seeds demo data on every startup. Each seed step is
+// idempotent (it checks for existing rows first), so this is safe to run in Production
+// too — it's what turns a fresh deploy into a populated demo without any manual DB work.
+using (var scope = app.Services.CreateScope())
+{
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
     var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();

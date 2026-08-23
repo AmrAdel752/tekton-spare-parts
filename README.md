@@ -65,7 +65,11 @@ The frontend expects the API at `http://localhost:5028/api` (see `src/environmen
 - Add a few parts to the quote cart and submit a request.
 - Log in at `/admin-login` with the seeded admin credentials to see the dashboard, manage the catalog, and review the quote request you just submitted.
 
+## Deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for a free, step-by-step guide to putting this online as a
+live demo (Vercel for the frontend, MonsterASP.NET for the backend + SQL Server).
+
 ## Notes
 
 - Email notifications (quote/contact confirmations) are logged instead of sent unless SMTP is configured under `Smtp` in `appsettings.json` — no external setup is required to run the demo.
-- This is a local-only demo build; it is not configured for production deployment.
