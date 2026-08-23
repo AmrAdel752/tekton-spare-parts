@@ -10,9 +10,23 @@
   background: #dfe8f7;
 }
 
-:host-context([data-theme='light']) .home-hero > div:nth-of-type(1) {
+/* LTR: text sits on the left, so the opaque part of the gradient must sit there too. */
+:host-context([data-theme='light']):host-context([dir='ltr']) .home-hero > div:nth-of-type(1) {
   background: linear-gradient(
     90deg,
+    rgba(241, 246, 255, 0.94) 0%,
+    rgba(241, 246, 255, 0.88) 32%,
+    rgba(241, 246, 255, 0.7) 54%,
+    rgba(241, 246, 255, 0.28) 74%,
+    rgba(241, 246, 255, 0.08) 100%
+  ) !important;
+}
+
+/* RTL: text and image mirror to the opposite side, so the gradient must mirror too —
+   otherwise the opaque overlay lands on the image instead of behind the text. */
+:host-context([data-theme='light']):host-context([dir='rtl']) .home-hero > div:nth-of-type(1) {
+  background: linear-gradient(
+    270deg,
     rgba(241, 246, 255, 0.94) 0%,
     rgba(241, 246, 255, 0.88) 32%,
     rgba(241, 246, 255, 0.7) 54%,

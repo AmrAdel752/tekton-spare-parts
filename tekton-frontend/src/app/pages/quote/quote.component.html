@@ -1,57 +1,111 @@
-<section class="mx-auto w-[92%] max-w-[900px] py-10 max-sm:py-8">
+<section class="mx-auto w-[92%] max-w-260 py-10 max-sm:py-8">
   @if (isSubmitted()) {
-    <div class="flex flex-col items-center gap-4 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-6 py-16 text-center">
-      <span class="text-5xl">✅</span>
-      <h1 class="m-0 text-2xl font-bold text-[var(--app-text)]">{{ 'quote.successTitle' | translate }}</h1>
-      <p class="m-0 max-w-md text-[var(--app-text-soft)]">{{ 'quote.successBody' | translate }}</p>
-      <a routerLink="/" class="mt-2 inline-flex rounded-xl bg-[var(--accent)] px-6 py-3 font-bold text-white">
+    <div
+      class="relative mx-auto flex max-w-lg flex-col items-center gap-4 overflow-hidden rounded-3xl border border-emerald-500/25 bg-(--app-card-bg) px-6 py-16 text-center shadow-[0_24px_60px_-24px_rgba(16,185,129,0.35)]"
+    >
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(16,185,129,0.16),transparent_60%)]"></div>
+      <span
+        class="relative flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/12 text-4xl shadow-[0_0_0_10px_rgba(16,185,129,0.08)]"
+        >✅</span
+      >
+      <h1 class="relative m-0 text-2xl font-extrabold text-(--app-text)">{{ 'quote.successTitle' | translate }}</h1>
+      <p class="relative m-0 max-w-md text-(--app-text-soft)">{{ 'quote.successBody' | translate }}</p>
+      <a
+        routerLink="/"
+        class="relative mt-2 inline-flex min-h-12 items-center justify-center rounded-xl bg-linear-to-b from-[#f71e34] to-[#be0a1c] px-7 font-bold text-white shadow-[0_10px_24px_-8px_rgba(216,12,31,0.55)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105"
+      >
         {{ 'quote.backHome' | translate }}
       </a>
     </div>
   } @else {
-    <h1 class="m-0 text-[clamp(1.8rem,3vw,2.4rem)] font-bold text-[var(--app-text)]">{{ 'quote.title' | translate }}</h1>
-    <p class="mt-2 max-w-2xl text-[var(--app-text-soft)]">{{ 'quote.subtitle' | translate }}</p>
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full border border-(--accent)/35 bg-(--accent)/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.08em] text-(--accent)"
+        >
+          🛒 {{ 'quote.title' | translate }}
+        </span>
+        <h1 class="m-0 mt-4 text-[clamp(1.9rem,3.4vw,2.6rem)] font-extrabold leading-tight text-(--app-text)">
+          {{ 'quote.title' | translate }}
+        </h1>
+        <p class="mt-2 max-w-2xl text-(--app-text-soft)">{{ 'quote.subtitle' | translate }}</p>
+      </div>
+    </div>
 
     @if (quoteCart.isEmpty()) {
       <div class="mt-8">
         <app-empty-state icon="🛒" [title]="'quote.empty' | translate">
-          <a routerLink="/products" class="mt-2 inline-flex rounded-xl bg-[var(--accent)] px-5 py-2.5 font-bold text-white">
+          <a
+            routerLink="/products"
+            class="mt-2 inline-flex min-h-11 items-center justify-center rounded-xl bg-linear-to-b from-[#f71e34] to-[#be0a1c] px-6 font-bold text-white shadow-[0_10px_24px_-8px_rgba(216,12,31,0.5)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105"
+          >
             {{ 'quote.emptyCta' | translate }}
           </a>
         </app-empty-state>
       </div>
     } @else {
-      <div class="mt-6 grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+      <div class="mt-8 grid items-start gap-8 lg:grid-cols-[1.35fr_1fr]">
         <div>
-          <div class="flex items-center justify-between">
-            <h2 class="m-0 text-sm font-bold uppercase tracking-wide text-[var(--app-text-soft)]">
-              {{ quoteCart.lines().length }} {{ 'quote.item' | translate }}(s)
-            </h2>
-            <button type="button" class="text-xs font-semibold text-[var(--accent)]" (click)="quoteCart.clear()">
-              {{ 'quote.clearAll' | translate }}
+          <div class="flex items-center justify-between gap-3 rounded-2xl border border-(--app-border) bg-(--app-bg-soft) px-4 py-3">
+            <span class="inline-flex items-center gap-2.5 text-sm font-bold text-(--app-text)">
+              <span class="flex h-7 min-w-7 items-center justify-center rounded-full bg-(--accent) px-1.5 text-xs font-black text-white">
+                {{ quoteCart.lines().length }}
+              </span>
+              @if (quoteCart.lines().length === 1) {
+                {{ 'quote.itemCountOne' | translate: { count: quoteCart.lines().length } }}
+              } @else {
+                {{ 'quote.itemCountOther' | translate: { count: quoteCart.lines().length } }}
+              }
+            </span>
+            <button
+              type="button"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-(--app-border) bg-(--app-card-bg) px-3 py-1.5 text-xs font-bold text-(--app-text-soft) transition duration-200 hover:border-(--accent)/50 hover:text-(--accent)"
+              (click)="quoteCart.clear()"
+            >
+              🗑 {{ 'quote.clearAll' | translate }}
             </button>
           </div>
 
-          <div class="mt-3 grid gap-3">
+          <div class="mt-4 grid gap-3">
             @for (line of quoteCart.lines(); track line.product.id) {
-              <div class="flex items-center gap-3 rounded-xl border border-[var(--app-border)] p-3">
-                <img
-                  [src]="productService.getPrimaryImage(line.product)"
-                  [alt]="line.product.name"
-                  class="h-16 w-16 shrink-0 rounded-lg bg-white object-contain p-1"
-                />
-                <div class="min-w-0 flex-1">
-                  <p class="m-0 truncate font-semibold text-[var(--app-text)]">{{ line.product.name }}</p>
-                  <p class="m-0 text-xs text-[var(--app-text-soft)]">{{ line.product.productNumber }}</p>
+              <div
+                class="group flex items-center gap-4 rounded-2xl border border-(--app-border) bg-(--app-card-bg) p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-(--accent)/35 hover:shadow-[0_16px_32px_-16px_rgba(216,12,31,0.3)]"
+              >
+                <div class="h-18 w-18 shrink-0 overflow-hidden rounded-xl border border-(--app-border) bg-white p-1.5">
+                  <img
+                    [src]="productService.getPrimaryImage(line.product)"
+                    [alt]="line.product.name"
+                    class="h-full w-full object-contain"
+                  />
                 </div>
-                <div class="flex items-center rounded-lg border border-[var(--app-border)]">
-                  <button type="button" class="h-8 w-8 text-[var(--app-text)]" (click)="quoteCart.updateQuantity(line.product.id, line.quantity - 1)">−</button>
-                  <span class="w-8 text-center text-sm font-semibold text-[var(--app-text)]">{{ line.quantity }}</span>
-                  <button type="button" class="h-8 w-8 text-[var(--app-text)]" (click)="quoteCart.updateQuantity(line.product.id, line.quantity + 1)">+</button>
+                <div class="min-w-0 flex-1">
+                  <p class="m-0 truncate font-bold text-(--app-text)">{{ line.product.name }}</p>
+                  <span
+                    class="mt-1.5 inline-flex rounded-md bg-(--app-bg-soft) px-2 py-0.5 font-mono text-[0.7rem] font-semibold text-(--app-text-soft)"
+                  >
+                    {{ line.product.productNumber }}
+                  </span>
+                </div>
+                <div class="flex shrink-0 items-center gap-1 rounded-full border border-(--app-border) bg-(--app-bg-soft) p-1">
+                  <button
+                    type="button"
+                    class="flex h-8 w-8 items-center justify-center rounded-full text-base font-bold text-(--app-text-soft) transition duration-150 hover:bg-(--accent)/12 hover:text-(--accent)"
+                    (click)="quoteCart.updateQuantity(line.product.id, line.quantity - 1)"
+                  >
+                    −
+                  </button>
+                  <span class="w-7 text-center text-sm font-extrabold text-(--app-text)">{{ line.quantity }}</span>
+                  <button
+                    type="button"
+                    class="flex h-8 w-8 items-center justify-center rounded-full bg-(--accent) text-base font-bold text-white transition duration-150 hover:brightness-110"
+                    (click)="quoteCart.updateQuantity(line.product.id, line.quantity + 1)"
+                  >
+                    +
+                  </button>
                 </div>
                 <button
                   type="button"
-                  class="text-[var(--app-text-soft)] transition hover:text-[var(--accent)]"
+                  class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-(--app-text-soft) transition duration-150 hover:bg-(--accent)/12 hover:text-(--accent)"
                   (click)="quoteCart.remove(line.product.id)"
                   [attr.aria-label]="'quote.remove' | translate"
                 >
@@ -62,38 +116,65 @@
           </div>
         </div>
 
-        <form [formGroup]="form" (ngSubmit)="submit()" class="grid content-start gap-3 rounded-2xl border border-[var(--app-border)] bg-[var(--app-card-bg)] p-5">
-          <h2 class="m-0 text-lg font-bold text-[var(--app-text)]">{{ 'quote.yourDetails' | translate }}</h2>
+        <form
+          [formGroup]="form"
+          (ngSubmit)="submit()"
+          class="grid content-start gap-4 self-start rounded-2xl border border-(--app-border) bg-(--app-card-bg) p-6 shadow-[0_24px_50px_-30px_rgba(0,0,0,0.4)] lg:sticky lg:top-24"
+        >
+          <div class="flex items-center gap-3 border-b border-(--app-border) pb-4">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-(--accent)/12 text-xl text-(--accent)">📋</span>
+            <div class="min-w-0">
+              <h2 class="m-0 text-lg font-bold text-(--app-text)">{{ 'quote.yourDetails' | translate }}</h2>
+              <p class="m-0 text-xs text-(--app-text-soft)">{{ 'quote.detailsHint' | translate }}</p>
+            </div>
+          </div>
 
-          <label class="grid gap-1 text-sm">
-            <span class="font-semibold text-[var(--app-text-soft)]">{{ 'quote.name' | translate }} *</span>
-            <input formControlName="customerName" class="rounded-lg border border-[var(--app-border)] bg-transparent px-3 py-2 text-[var(--app-text)] outline-none focus:border-[var(--accent)]" />
+          <label class="grid gap-1.5 text-sm">
+            <span class="font-semibold text-(--app-text-soft)">{{ 'quote.name' | translate }} *</span>
+            <input
+              formControlName="customerName"
+              class="rounded-xl border border-(--app-border) bg-(--app-bg-soft) px-3.5 py-2.5 text-(--app-text) outline-none transition duration-150 focus:border-(--accent) focus:ring-4 focus:ring-(--accent)/15"
+            />
           </label>
 
-          <label class="grid gap-1 text-sm">
-            <span class="font-semibold text-[var(--app-text-soft)]">{{ 'quote.phone' | translate }} *</span>
-            <input formControlName="phone" class="rounded-lg border border-[var(--app-border)] bg-transparent px-3 py-2 text-[var(--app-text)] outline-none focus:border-[var(--accent)]" />
+          <label class="grid gap-1.5 text-sm">
+            <span class="font-semibold text-(--app-text-soft)">{{ 'quote.phone' | translate }} *</span>
+            <input
+              formControlName="phone"
+              class="rounded-xl border border-(--app-border) bg-(--app-bg-soft) px-3.5 py-2.5 text-(--app-text) outline-none transition duration-150 focus:border-(--accent) focus:ring-4 focus:ring-(--accent)/15"
+            />
           </label>
 
-          <label class="grid gap-1 text-sm">
-            <span class="font-semibold text-[var(--app-text-soft)]">{{ 'quote.email' | translate }}</span>
-            <input formControlName="email" type="email" class="rounded-lg border border-[var(--app-border)] bg-transparent px-3 py-2 text-[var(--app-text)] outline-none focus:border-[var(--accent)]" />
+          <label class="grid gap-1.5 text-sm">
+            <span class="font-semibold text-(--app-text-soft)">{{ 'quote.email' | translate }}</span>
+            <input
+              formControlName="email"
+              type="email"
+              class="rounded-xl border border-(--app-border) bg-(--app-bg-soft) px-3.5 py-2.5 text-(--app-text) outline-none transition duration-150 focus:border-(--accent) focus:ring-4 focus:ring-(--accent)/15"
+            />
           </label>
 
-          <label class="grid gap-1 text-sm">
-            <span class="font-semibold text-[var(--app-text-soft)]">{{ 'quote.company' | translate }}</span>
-            <input formControlName="company" class="rounded-lg border border-[var(--app-border)] bg-transparent px-3 py-2 text-[var(--app-text)] outline-none focus:border-[var(--accent)]" />
+          <label class="grid gap-1.5 text-sm">
+            <span class="font-semibold text-(--app-text-soft)">{{ 'quote.company' | translate }}</span>
+            <input
+              formControlName="company"
+              class="rounded-xl border border-(--app-border) bg-(--app-bg-soft) px-3.5 py-2.5 text-(--app-text) outline-none transition duration-150 focus:border-(--accent) focus:ring-4 focus:ring-(--accent)/15"
+            />
           </label>
 
-          <label class="grid gap-1 text-sm">
-            <span class="font-semibold text-[var(--app-text-soft)]">{{ 'quote.message' | translate }}</span>
-            <textarea formControlName="message" rows="3" class="rounded-lg border border-[var(--app-border)] bg-transparent px-3 py-2 text-[var(--app-text)] outline-none focus:border-[var(--accent)]"></textarea>
+          <label class="grid gap-1.5 text-sm">
+            <span class="font-semibold text-(--app-text-soft)">{{ 'quote.message' | translate }}</span>
+            <textarea
+              formControlName="message"
+              rows="3"
+              class="rounded-xl border border-(--app-border) bg-(--app-bg-soft) px-3.5 py-2.5 text-(--app-text) outline-none transition duration-150 focus:border-(--accent) focus:ring-4 focus:ring-(--accent)/15"
+            ></textarea>
           </label>
 
           <button
             type="submit"
             [disabled]="isSubmitting()"
-            class="mt-2 inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-b from-[#f71e34] to-[#be0a1c] px-6 font-bold text-white transition hover:brightness-105 disabled:opacity-60"
+            class="mt-2 inline-flex min-h-12.5 items-center justify-center gap-2 rounded-xl bg-linear-to-b from-[#f71e34] to-[#be0a1c] px-6 font-bold text-white shadow-[0_12px_28px_-10px_rgba(216,12,31,0.6)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 disabled:translate-y-0 disabled:opacity-60"
           >
             {{ (isSubmitting() ? 'quote.submitting' : 'quote.submit') | translate }}
           </button>

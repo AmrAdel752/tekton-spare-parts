@@ -74,7 +74,7 @@ export class ProductsComponent implements OnInit {
         this.categories.set(categories);
         this.brands.set(brands);
         this.carModels.set(carModels);
-        this.loadProducts();
+        this.loadProducts(false);
       },
       error: () => {
         this.hasError.set(true);
@@ -83,7 +83,7 @@ export class ProductsComponent implements OnInit {
     });
   }
 
-  protected loadProducts(): void {
+  protected loadProducts(syncUrl = true): void {
     this.isLoading.set(true);
     this.hasError.set(false);
 
@@ -103,7 +103,9 @@ export class ProductsComponent implements OnInit {
           this.totalCount.set(result.totalCount);
           this.totalPages.set(result.totalPages || 1);
           this.isLoading.set(false);
-          this.syncQueryParams();
+          if (syncUrl) {
+            this.syncQueryParams();
+          }
         },
         error: () => {
           this.isLoading.set(false);
@@ -139,6 +141,10 @@ export class ProductsComponent implements OnInit {
   }
 
   private syncQueryParams(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {

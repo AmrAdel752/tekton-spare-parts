@@ -1,11 +1,11 @@
-<section class="mx-auto w-[92%] max-w-[1140px] py-10 max-sm:py-8">
-  <h1 class="m-0 text-[clamp(1.8rem,3vw,2.4rem)] font-bold text-[var(--app-text)]">{{ 'wishlist.title' | translate }}</h1>
-  <p class="mt-2 text-[var(--app-text-soft)]">{{ 'wishlist.subtitle' | translate }}</p>
+<section class="mx-auto w-[92%] max-w-285 py-10 max-sm:py-8">
+  <h1 class="m-0 text-[clamp(1.8rem,3vw,2.4rem)] font-bold text-(--app-text)">{{ 'wishlist.title' | translate }}</h1>
+  <p class="mt-2 text-(--app-text-soft)">{{ 'wishlist.subtitle' | translate }}</p>
 
   @if (!wishlist.items().length) {
     <div class="mt-8">
       <app-empty-state icon="♡" [title]="'wishlist.empty' | translate">
-        <a routerLink="/products" class="mt-2 inline-flex rounded-xl bg-[var(--accent)] px-5 py-2.5 font-bold text-white">
+        <a routerLink="/products" class="mt-2 inline-flex rounded-xl bg-(--accent) px-5 py-2.5 font-bold text-white">
           {{ 'quote.emptyCta' | translate }}
         </a>
       </app-empty-state>

@@ -1,17 +1,21 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { TranslationService } from '../../core/services/translation.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-admin-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe],
   templateUrl: './admin-login.component.html',
   styleUrl: './admin-login.component.scss',
 })
 export class AdminLoginComponent {
+  private readonly translation = inject(TranslationService);
+
   protected username = '';
   protected password = '';
   protected errorMessage = '';
@@ -29,7 +33,7 @@ export class AdminLoginComponent {
     }
 
     if (!this.username.trim() || !this.password.trim()) {
-      this.errorMessage = 'Please enter your username and password.';
+      this.errorMessage = this.translation.t('admin.login.missingFields');
       return;
     }
 
@@ -44,7 +48,7 @@ export class AdminLoginComponent {
       },
       error: () => {
         this.isSubmitting = false;
-        this.errorMessage = 'Invalid username or password.';
+        this.errorMessage = this.translation.t('admin.login.invalidCredentials');
       },
     });
   }

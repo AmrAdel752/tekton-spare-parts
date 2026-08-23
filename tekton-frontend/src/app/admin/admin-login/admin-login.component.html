@@ -1,55 +1,55 @@
-<section class="mx-auto flex w-[92%] max-w-[1140px] justify-center py-12 max-sm:py-8">
-  <div class="w-full max-w-[420px] rounded-[18px] border border-white/15 bg-gradient-to-b from-white/[0.08] to-white/[0.03] p-6 text-white shadow-[0_14px_34px_rgba(0,0,0,0.22)]">
-    <p class="m-0 text-sm uppercase tracking-[0.08em] text-[#f31a33]">Admin Access</p>
-    <h1 class="mb-2 mt-1 text-3xl font-semibold">Sign In</h1>
-    <p class="m-0 text-sm text-[#bfc5d5]">Enter your admin credentials to access dashboard tools.</p>
+<section class="mx-auto flex w-[92%] max-w-285 justify-center py-12 max-sm:py-8">
+  <div class="w-full max-w-105 rounded-[18px] border border-(--app-border) bg-linear-to-b from-white/8 to-white/3 p-6 text-(--app-text) shadow-[0_14px_34px_rgba(0,0,0,0.22)]">
+    <p class="admin-kicker m-0 text-sm uppercase tracking-[0.08em] text-[#f31a33]">{{ 'admin.login.kicker' | translate }}</p>
+    <h1 class="mb-2 mt-1 text-3xl font-semibold">{{ 'admin.login.title' | translate }}</h1>
+    <p class="m-0 text-sm text-(--app-text-soft)">{{ 'admin.login.subtitle' | translate }}</p>
 
     <form class="mt-5 grid gap-4" (ngSubmit)="onSubmit()">
       <label class="grid gap-1.5 text-sm" for="admin-username">
-        <span class="font-semibold text-[#e9edf6]">Username</span>
+        <span class="font-semibold text-(--app-text)">{{ 'admin.login.username' | translate }}</span>
         <input
           id="admin-username"
           name="username"
           type="text"
           autocomplete="username"
           [(ngModel)]="username"
-          class="rounded-[11px] border border-white/20 bg-[#0e1422] px-3.5 py-2.5 text-[0.95rem] text-[#f5f7fc] outline-none placeholder:text-[#8e97ac] focus:border-[#f31a33] focus:shadow-[0_0_0_2px_rgba(243,26,51,0.2)]"
-          placeholder="admin"
+          class="rounded-[11px] border border-(--app-border) bg-(--app-card-bg) px-3.5 py-2.5 text-[0.95rem] text-(--app-text) outline-none placeholder:text-(--app-text-soft) focus:border-[#f31a33] focus:shadow-[0_0_0_2px_rgba(243,26,51,0.2)]"
+          [placeholder]="'admin.login.usernamePlaceholder' | translate"
         />
       </label>
 
       <label class="grid gap-1.5 text-sm" for="admin-password">
-        <span class="font-semibold text-[#e9edf6]">Password</span>
+        <span class="font-semibold text-(--app-text)">{{ 'admin.login.password' | translate }}</span>
         <input
           id="admin-password"
           name="password"
           type="password"
           autocomplete="current-password"
           [(ngModel)]="password"
-          class="rounded-[11px] border border-white/20 bg-[#0e1422] px-3.5 py-2.5 text-[0.95rem] text-[#f5f7fc] outline-none placeholder:text-[#8e97ac] focus:border-[#f31a33] focus:shadow-[0_0_0_2px_rgba(243,26,51,0.2)]"
-          placeholder="Enter password"
+          class="rounded-[11px] border border-(--app-border) bg-(--app-card-bg) px-3.5 py-2.5 text-[0.95rem] text-(--app-text) outline-none placeholder:text-(--app-text-soft) focus:border-[#f31a33] focus:shadow-[0_0_0_2px_rgba(243,26,51,0.2)]"
+          [placeholder]="'admin.login.passwordPlaceholder' | translate"
         />
       </label>
 
       @if (errorMessage) {
-        <p class="m-0 rounded-[10px] border border-[#f31a33]/35 bg-[#f31a33]/10 px-3 py-2 text-sm text-[#ffd8de]">
+        <p class="admin-error-banner m-0 rounded-[10px] border border-[#f31a33]/35 bg-[#f31a33]/10 px-3 py-2 text-sm text-[#ffd8de]">
           {{ errorMessage }}
         </p>
       }
 
       <button
         type="submit"
-        class="min-h-11 rounded-[11px] bg-gradient-to-b from-[#f31a33] to-[#b3091a] px-5 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-70"
+        class="min-h-11 rounded-[11px] bg-linear-to-b from-[#f31a33] to-[#b3091a] px-5 text-sm font-bold text-(--app-text) disabled:cursor-not-allowed disabled:opacity-70"
         [disabled]="isSubmitting"
       >
-        {{ isSubmitting ? 'Signing in...' : 'Login as Admin' }}
+        {{ isSubmitting ? ('admin.login.submitting' | translate) : ('admin.login.submit' | translate) }}
       </button>
     </form>
 
     <a
       routerLink="/"
-      class="mt-4 inline-flex text-sm font-semibold text-[#d4daea] transition-colors hover:text-white"
-      >Back to Website</a
+      class="mt-4 inline-flex text-sm font-semibold text-(--app-text-soft) transition-colors hover:text-(--app-text)"
+      >{{ 'admin.login.backToSite' | translate }}</a
     >
   </div>
 </section>

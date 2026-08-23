@@ -1,13 +1,153 @@
-<section class="about-page mx-auto w-[92%] max-w-[920px] py-10 max-sm:py-8">
-  <app-section-title
-    title="About TEKTON"
-    subtitle="Automotive expertise focused on heavy duty reliability"
+<section class="about-hero relative overflow-hidden border-b border-white/10 bg-[#070913] py-16 max-sm:py-12">
+  <img
+    src="assets/images/hero.png"
+    alt=""
+    aria-hidden="true"
+    class="absolute inset-0 h-full w-full object-cover opacity-70"
   />
+  <div class="pointer-events-none absolute inset-0 bg-[#070913]/60"></div>
+  <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(216,12,31,0.3),transparent_42%),radial-gradient(circle_at_84%_78%,rgba(216,12,31,0.2),transparent_38%)]"></div>
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-linear-to-t from-[#070913] to-transparent"></div>
 
-  <p class="mb-4 leading-[1.78] text-[#ced3de]">
-    TEKTON provides premium spare parts that support workshops, fleets, and maintenance centers with dependable quality and trusted global brands.
-  </p>
-  <p class="m-0 leading-[1.78] text-[#ced3de]">
-    Our mission is to keep vehicles moving with the right part, clear technical details, and practical customer support.
-  </p>
+  <div class="relative mx-auto w-[92%] max-w-230 text-center">
+    <span class="inline-flex items-center rounded-full border border-[#f31a33]/35 bg-[#f31a33]/10 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.08em] text-[#ff5468]">
+      {{ 'about.kicker' | translate }}
+    </span>
+    <h1 class="m-0 mt-5 text-[clamp(2.1rem,4vw,3.2rem)] font-extrabold leading-[1.12] text-white">
+      {{ 'about.heroTitle' | translate }}
+    </h1>
+    <p class="mx-auto mt-5 max-w-165 text-[1.05rem] leading-[1.7] text-[#c3c9d9]">
+      {{ 'about.heroSubtitle' | translate }}
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a
+        routerLink="/contact"
+        class="inline-flex min-h-12.5 items-center justify-center rounded-xl bg-linear-to-b from-[#f71e34] to-[#be0a1c] px-7 font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105"
+      >
+        {{ 'about.heroCta' | translate }}
+      </a>
+      <a
+        routerLink="/products"
+        class="inline-flex min-h-12.5 items-center justify-center rounded-xl border border-white/20 bg-white/5 px-7 font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white/10"
+      >
+        {{ 'about.heroCtaSecondary' | translate }}
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="about-stats border-b border-(--app-border) bg-(--app-bg-soft)">
+  <div class="mx-auto grid w-[92%] max-w-230 grid-cols-2 gap-x-8 gap-y-6 py-9 sm:grid-cols-4">
+    @for (stat of stats; track stat.key) {
+      <div class="text-center">
+        <p class="m-0 text-[clamp(1.6rem,3vw,2.4rem)] font-black text-(--app-text)">{{ stat.value }}</p>
+        <p class="m-0 mt-1 text-xs font-semibold uppercase tracking-wide text-(--app-text-soft)">{{ stat.key | translate }}</p>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="about-story mx-auto w-[92%] max-w-230 py-14 max-sm:py-10">
+  <div class="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-[0.08em] text-(--accent)">{{ 'about.storyKicker' | translate }}</span>
+      <h2 class="m-0 mt-3 text-[clamp(1.6rem,2.6vw,2.2rem)] font-extrabold leading-tight text-(--app-text)">
+        {{ 'about.storyTitle' | translate }}
+      </h2>
+    </div>
+    <div class="grid gap-4">
+      <p class="m-0 leading-[1.78] text-(--app-text-soft)">{{ 'about.storyBody1' | translate }}</p>
+      <p class="m-0 leading-[1.78] text-(--app-text-soft)">{{ 'about.storyBody2' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="mt-10 grid gap-4 sm:grid-cols-2">
+    <article class="rounded-2xl border border-(--app-border) bg-(--app-card-bg) p-6">
+      <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-(--accent)/12 text-(--accent)">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5.5 w-5.5">
+          <path d="M4 12A8 8 0 0 1 20 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <path d="M12 12L16.5 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+        </svg>
+      </span>
+      <h3 class="m-0 mt-4 text-lg font-bold text-(--app-text)">{{ 'about.missionTitle' | translate }}</h3>
+      <p class="m-0 mt-2 leading-relaxed text-(--app-text-soft)">{{ 'about.missionBody' | translate }}</p>
+    </article>
+
+    <article class="rounded-2xl border border-(--app-border) bg-(--app-card-bg) p-6">
+      <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-(--accent)/12 text-(--accent)">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5.5 w-5.5">
+          <path d="M2 12S5.5 5 12 5s10 7 10 7-3.5 7-10 7-10-7-10-7Z" stroke="currentColor" stroke-width="1.8" />
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8" />
+        </svg>
+      </span>
+      <h3 class="m-0 mt-4 text-lg font-bold text-(--app-text)">{{ 'about.visionTitle' | translate }}</h3>
+      <p class="m-0 mt-2 leading-relaxed text-(--app-text-soft)">{{ 'about.visionBody' | translate }}</p>
+    </article>
+  </div>
+</section>
+
+<section class="about-values border-y border-(--app-border) bg-(--app-bg-soft) py-14 max-sm:py-10">
+  <div class="mx-auto w-[92%] max-w-230 text-center">
+    <h2 class="m-0 text-[clamp(1.6rem,2.8vw,2.2rem)] font-extrabold text-(--app-text)">{{ 'about.valuesTitle' | translate }}</h2>
+    <p class="m-0 mt-2 text-(--app-text-soft)">{{ 'about.valuesSubtitle' | translate }}</p>
+
+    <div class="mt-9 grid grid-cols-1 gap-4 text-start sm:grid-cols-2">
+      @for (value of values; track value.key) {
+        <article class="rounded-2xl border border-(--app-border) bg-(--app-card-bg) p-5 transition duration-200 hover:-translate-y-0.5 hover:border-(--accent)/40">
+          <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-(--accent)/12 text-(--accent)">
+            @switch (value.icon) {
+              @case ('shield') {
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5.5 w-5.5">
+                  <path d="M12 3L20 6V12C20 16.8 16.9 20.9 12 22C7.1 20.9 4 16.8 4 12V6L12 3Z" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M9 12.2L11.2 14.4L15.4 10.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              }
+              @case ('wrench') {
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5.5 w-5.5">
+                  <path
+                    d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2-2 2.6-2.6Z"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              }
+              @case ('truck') {
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5.5 w-5.5">
+                  <path d="M3 14H13L16 17H21V10H16L13 7H3V14Z" stroke="currentColor" stroke-width="1.8" />
+                  <circle cx="8" cy="17" r="2" stroke="currentColor" stroke-width="1.8" />
+                  <circle cx="18" cy="17" r="2" stroke="currentColor" stroke-width="1.8" />
+                </svg>
+              }
+              @case ('headset') {
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-5.5 w-5.5">
+                  <path d="M4 13V12A8 8 0 0 1 20 12V13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  <rect x="3" y="13" width="4" height="6" rx="1.4" stroke="currentColor" stroke-width="1.8" />
+                  <rect x="17" y="13" width="4" height="6" rx="1.4" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M19 19v1a3 3 0 0 1-3 3h-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              }
+            }
+          </span>
+          <h3 class="m-0 mt-4 text-base font-bold text-(--app-text)">{{ ('about.' + value.key + 'Title') | translate }}</h3>
+          <p class="m-0 mt-2 text-[0.92rem] leading-relaxed text-(--app-text-soft)">{{ ('about.' + value.key + 'Text') | translate }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="about-cta bg-linear-to-br from-[#c80e20] to-[#7a0912] py-14 text-center text-white max-sm:py-10">
+  <div class="mx-auto w-[92%] max-w-165">
+    <h2 class="m-0 text-[clamp(1.7rem,3vw,2.3rem)] font-extrabold">{{ 'about.ctaTitle' | translate }}</h2>
+    <p class="m-0 mt-3 text-white/85">{{ 'about.ctaSubtitle' | translate }}</p>
+    <a
+      routerLink="/quote"
+      class="mt-6 inline-flex min-h-12.5 items-center justify-center rounded-xl bg-white px-8 font-bold text-[#c80e20] transition duration-200 hover:-translate-y-0.5"
+    >
+      {{ 'about.ctaButton' | translate }}
+    </a>
+  </div>
 </section>

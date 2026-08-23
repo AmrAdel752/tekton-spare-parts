@@ -1,42 +1,42 @@
-<h1 class="m-0 text-2xl font-bold text-white">Brands</h1>
-<p class="mt-1 text-sm text-[#9aa1b3]">Manage the brands shown on the storefront.</p>
+<h1 class="m-0 text-2xl font-bold text-(--app-text)">{{ 'admin.brands.title' | translate }}</h1>
+<p class="mt-1 text-sm text-(--app-text-soft)">{{ 'admin.brands.subtitle' | translate }}</p>
 
 <div class="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">
   <div class="grid gap-3">
     @for (brand of brands(); track brand.id) {
-      <div class="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-3">
+      <div class="flex items-center gap-4 rounded-2xl border border-(--app-border) bg-(--app-card-bg) p-3">
         <img [src]="productService.getImageUrl(brand.logoUrl)" [alt]="brand.name" class="h-12 w-12 rounded-lg bg-white object-contain p-1" />
         <div class="min-w-0 flex-1">
-          <p class="m-0 font-semibold text-white">{{ brand.name }}</p>
-          <label class="mt-1 inline-flex cursor-pointer text-xs text-[var(--accent)]">
-            Change logo
+          <p class="m-0 font-semibold text-(--app-text)">{{ brand.name }}</p>
+          <label class="mt-1 inline-flex cursor-pointer text-xs text-(--accent)">
+            {{ 'admin.brands.changeLogo' | translate }}
             <input type="file" accept="image/*" class="hidden" (change)="uploadLogo(brand, $event)" />
           </label>
         </div>
-        <button type="button" class="text-[var(--accent)]" (click)="edit(brand)">Edit</button>
-        <button type="button" class="text-[#ff8a97]" (click)="delete(brand)">Delete</button>
+        <button type="button" class="text-(--accent)" (click)="edit(brand)">{{ 'common.edit' | translate }}</button>
+        <button type="button" class="admin-delete-link text-[#ff8a97]" (click)="delete(brand)">{{ 'common.delete' | translate }}</button>
       </div>
     } @empty {
-      <p class="text-sm text-[#9aa1b3]">No brands yet.</p>
+      <p class="text-sm text-(--app-text-soft)">{{ 'admin.brands.noBrands' | translate }}</p>
     }
   </div>
 
-  <form [formGroup]="form" (ngSubmit)="save()" class="grid content-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
-    <h2 class="m-0 text-sm font-bold text-white">{{ editingId() ? 'Edit Brand' : 'New Brand' }}</h2>
+  <form [formGroup]="form" (ngSubmit)="save()" class="grid content-start gap-3 rounded-2xl border border-(--app-border) bg-(--app-card-bg) p-4">
+    <h2 class="m-0 text-sm font-bold text-(--app-text)">{{ editingId() ? ('admin.brands.editBrand' | translate) : ('admin.brands.newBrand' | translate) }}</h2>
     <label class="grid gap-1 text-sm">
-      <span class="text-[#9aa1b3]">Name</span>
-      <input formControlName="name" class="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-white" />
+      <span class="text-(--app-text-soft)">{{ 'admin.brands.name' | translate }}</span>
+      <input formControlName="name" class="rounded-lg border border-(--app-border) bg-(--app-card-bg) px-3 py-2 text-(--app-text)" />
     </label>
     <label class="grid gap-1 text-sm">
-      <span class="text-[#9aa1b3]">Logo URL (optional — or upload after creating)</span>
-      <input formControlName="logoUrl" class="rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-white" />
+      <span class="text-(--app-text-soft)">{{ 'admin.brands.logoUrlOptional' | translate }}</span>
+      <input formControlName="logoUrl" class="rounded-lg border border-(--app-border) bg-(--app-card-bg) px-3 py-2 text-(--app-text)" />
     </label>
     <div class="flex gap-2">
-      <button type="submit" class="flex-1 rounded-lg bg-[var(--accent)] py-2 font-bold text-white">
-        {{ editingId() ? 'Update' : 'Create' }}
+      <button type="submit" class="flex-1 rounded-lg bg-(--accent) py-2 font-bold text-(--app-text)">
+        {{ editingId() ? ('common.update' | translate) : ('common.create' | translate) }}
       </button>
       @if (editingId()) {
-        <button type="button" class="rounded-lg border border-white/15 px-4 text-white" (click)="cancelEdit()">Cancel</button>
+        <button type="button" class="rounded-lg border border-(--app-border) px-4 text-(--app-text)" (click)="cancelEdit()">{{ 'common.cancel' | translate }}</button>
       }
     </div>
   </form>

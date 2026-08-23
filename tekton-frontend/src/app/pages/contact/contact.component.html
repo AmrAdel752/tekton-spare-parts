@@ -1,63 +1,63 @@
-<section class="contact-page mx-auto w-[92%] max-w-[1140px] py-10 max-sm:py-8">
+<section class="contact-page mx-auto w-[92%] max-w-285 py-10 max-sm:py-8">
   <app-section-title [title]="'contact.title' | translate" [subtitle]="'contact.subtitle' | translate" />
 
   <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-    <article class="rounded-2xl border border-white/15 bg-gradient-to-br from-white/5 to-white/[0.03] p-5">
-      <h3 class="mb-2 text-[1.2rem] text-[var(--app-text)]">{{ 'contact.phone' | translate }}</h3>
-      <a href="tel:+886974142043" class="block leading-relaxed text-[var(--app-text-soft)] transition-colors hover:text-[var(--app-text)]">
-        +886 974142043
+    <article class="rounded-2xl border border-white/15 bg-linear-to-br from-white/5 to-white/3 p-5">
+      <h3 class="mb-2 text-[1.2rem] text-(--app-text)">{{ 'contact.phone' | translate }}</h3>
+      <a href="tel:+15550100100" class="block leading-relaxed text-(--app-text-soft) transition-colors hover:text-(--app-text)">
+        +1 555 010 0100
       </a>
-      <a href="tel:+886974142041" class="block leading-relaxed text-[var(--app-text-soft)] transition-colors hover:text-[var(--app-text)]">
-        +886 974142041
-      </a>
-    </article>
-
-    <article class="rounded-2xl border border-white/15 bg-gradient-to-br from-white/5 to-white/[0.03] p-5">
-      <h3 class="mb-2 text-[1.2rem] text-[var(--app-text)]">{{ 'contact.email' | translate }}</h3>
-      <a href="mailto:sales@tekton.tw" class="block leading-relaxed text-[var(--app-text-soft)] transition-colors hover:text-[var(--app-text)]">
-        Sales&#64;tekton.tw
+      <a href="tel:+15550100101" class="block leading-relaxed text-(--app-text-soft) transition-colors hover:text-(--app-text)">
+        +1 555 010 0101
       </a>
     </article>
 
-    <article class="rounded-2xl border border-white/15 bg-gradient-to-br from-white/5 to-white/[0.03] p-5">
-      <h3 class="mb-2 text-[1.2rem] text-[var(--app-text)]">{{ 'contact.department' | translate }}</h3>
-      <p class="m-0 leading-relaxed text-[var(--app-text-soft)]">{{ 'contact.salesDept' | translate }}</p>
+    <article class="rounded-2xl border border-white/15 bg-linear-to-br from-white/5 to-white/3 p-5">
+      <h3 class="mb-2 text-[1.2rem] text-(--app-text)">{{ 'contact.email' | translate }}</h3>
+      <a href="mailto:sales@tekton.example" class="block leading-relaxed text-(--app-text-soft) transition-colors hover:text-(--app-text)">
+        sales&#64;tekton.example
+      </a>
+    </article>
+
+    <article class="rounded-2xl border border-white/15 bg-linear-to-br from-white/5 to-white/3 p-5">
+      <h3 class="mb-2 text-[1.2rem] text-(--app-text)">{{ 'contact.department' | translate }}</h3>
+      <p class="m-0 leading-relaxed text-(--app-text-soft)">{{ 'contact.salesDept' | translate }}</p>
     </article>
   </div>
 
-  <div class="mt-8 rounded-2xl border border-white/15 bg-gradient-to-br from-white/5 to-white/[0.03] p-6">
-    <h3 class="m-0 text-xl font-bold text-[var(--app-text)]">{{ 'contact.formTitle' | translate }}</h3>
+  <div class="mt-8 rounded-2xl border border-white/15 bg-linear-to-br from-white/5 to-white/3 p-6">
+    <h3 class="m-0 text-xl font-bold text-(--app-text)">{{ 'contact.formTitle' | translate }}</h3>
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="mt-5 grid gap-4 sm:grid-cols-2">
       <label class="grid gap-1 text-sm">
-        <span class="font-semibold text-[var(--app-text-soft)]">{{ 'contact.name' | translate }} *</span>
-        <input formControlName="name" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-[var(--app-text)] outline-none focus:border-[var(--accent)]" />
+        <span class="font-semibold text-(--app-text-soft)">{{ 'contact.name' | translate }} *</span>
+        <input formControlName="name" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-(--app-text) outline-none focus:border-(--accent)" />
       </label>
 
       <label class="grid gap-1 text-sm">
-        <span class="font-semibold text-[var(--app-text-soft)]">{{ 'contact.emailField' | translate }} *</span>
-        <input formControlName="email" type="email" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-[var(--app-text)] outline-none focus:border-[var(--accent)]" />
+        <span class="font-semibold text-(--app-text-soft)">{{ 'contact.emailField' | translate }} *</span>
+        <input formControlName="email" type="email" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-(--app-text) outline-none focus:border-(--accent)" />
       </label>
 
       <label class="grid gap-1 text-sm">
-        <span class="font-semibold text-[var(--app-text-soft)]">{{ 'contact.phoneField' | translate }}</span>
-        <input formControlName="phone" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-[var(--app-text)] outline-none focus:border-[var(--accent)]" />
+        <span class="font-semibold text-(--app-text-soft)">{{ 'contact.phoneField' | translate }}</span>
+        <input formControlName="phone" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-(--app-text) outline-none focus:border-(--accent)" />
       </label>
 
       <label class="grid gap-1 text-sm">
-        <span class="font-semibold text-[var(--app-text-soft)]">{{ 'contact.subject' | translate }}</span>
-        <input formControlName="subject" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-[var(--app-text)] outline-none focus:border-[var(--accent)]" />
+        <span class="font-semibold text-(--app-text-soft)">{{ 'contact.subject' | translate }}</span>
+        <input formControlName="subject" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-(--app-text) outline-none focus:border-(--accent)" />
       </label>
 
       <label class="grid gap-1 text-sm sm:col-span-2">
-        <span class="font-semibold text-[var(--app-text-soft)]">{{ 'contact.message' | translate }} *</span>
-        <textarea formControlName="message" rows="4" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-[var(--app-text)] outline-none focus:border-[var(--accent)]"></textarea>
+        <span class="font-semibold text-(--app-text-soft)">{{ 'contact.message' | translate }} *</span>
+        <textarea formControlName="message" rows="4" class="rounded-lg border border-white/20 bg-white/5 px-3 py-2.5 text-(--app-text) outline-none focus:border-(--accent)"></textarea>
       </label>
 
       <button
         type="submit"
         [disabled]="isSubmitting()"
-        class="inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-b from-[#f71e34] to-[#be0a1c] px-6 font-bold text-white transition hover:brightness-105 disabled:opacity-60 sm:col-span-2 sm:w-fit"
+        class="inline-flex min-h-12 items-center justify-center rounded-xl bg-linear-to-b from-[#f71e34] to-[#be0a1c] px-6 font-bold text-white transition hover:brightness-105 disabled:opacity-60 sm:col-span-2 sm:w-fit"
       >
         {{ (isSubmitting() ? 'contact.sending' : 'contact.send') | translate }}
       </button>

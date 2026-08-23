@@ -63,6 +63,18 @@
   }
 }
 
+:root[data-theme='light'] .admin-delete-link {
+  color: #b3202f;
+}
+
+:root[data-theme='light'] .admin-delete-link:hover {
+  color: #8a1120;
+}
+
+:root[data-theme='light'] .admin-logout-btn {
+  color: #b40e21;
+}
+
 @keyframes brand-scroll {
   from {
     transform: translateX(0);

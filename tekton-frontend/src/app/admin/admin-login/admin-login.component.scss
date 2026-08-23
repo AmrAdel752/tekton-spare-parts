@@ -8,8 +8,14 @@
   color: #0f1f37 !important;
 }
 
-:host-context([data-theme='light']) h1,
-:host-context([data-theme='light']) p,
-:host-context([data-theme='light']) span {
+:host-context([data-theme='light']) h1 {
   color: #0f1f37;
+}
+
+:host-context([data-theme='light']) .admin-kicker {
+  color: #b40e21 !important;
+}
+
+:host-context([data-theme='light']) .admin-error-banner {
+  color: #8a1120 !important;
 }

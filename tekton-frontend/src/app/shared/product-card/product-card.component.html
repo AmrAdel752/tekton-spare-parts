@@ -5,12 +5,12 @@
 >
   <a
     [routerLink]="['/products', product.id]"
-    class="product-card__image-wrap relative flex min-h-[290px] items-center justify-center bg-[#f4f5f9] max-sm:min-h-[240px]"
+    class="product-card__image-wrap relative flex min-h-72.5 items-center justify-center bg-[#f4f5f9] max-sm:min-h-60"
     [class.product-card__image-wrap--compact]="compact"
   >
     @if (product.isOnOffer) {
       <span
-        class="absolute start-3 top-3 z-10 rounded-br-[9px] bg-gradient-to-b from-[#d81024] to-[#8d0914] px-3 py-1 text-[0.64rem] font-bold uppercase tracking-[0.04em] text-white"
+        class="absolute start-3 top-3 z-10 rounded-br-[9px] bg-linear-to-b from-[#d81024] to-[#8d0914] px-3 py-1 text-[0.64rem] font-bold uppercase tracking-[0.04em] text-white"
         [class.product-card__badge--compact]="compact"
         >{{ 'products.specialOffer' | translate }}</span
       >
@@ -35,7 +35,7 @@
     <img
       [src]="primaryImage"
       [alt]="displayName"
-      class="mx-auto block h-auto max-h-[245px] w-[min(85%,330px)] object-contain max-sm:max-h-[200px]"
+      class="mx-auto block h-auto max-h-61.25 w-[min(85%,330px)] object-contain max-sm:max-h-50"
       [class.product-card__img--compact]="compact"
     />
   </a>
@@ -49,12 +49,12 @@
       <p class="m-0 text-[0.92rem] font-semibold text-[#3b4354] product-card__model--listing">{{ product.carModel }}</p>
     } @else if (!compact) {
       <p class="m-0 text-[0.85rem] font-semibold text-[#3b4354]">{{ product.productNumber }} · {{ product.carModel }}</p>
-      <p class="product-card__description mx-auto min-h-12 max-w-[520px] text-base leading-relaxed text-[#565e6f]">{{ displayDescription }}</p>
+      <p class="product-card__description mx-auto min-h-12 max-w-130 text-base leading-relaxed text-[#565e6f]">{{ displayDescription }}</p>
     }
 
     <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
       <a
-        class="inline-flex min-w-[130px] items-center justify-center rounded-[14px] border border-white/30 bg-gradient-to-b from-[#f71e34] to-[#be0a1c] px-4 py-2.5 font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:brightness-105"
+        class="inline-flex min-w-32.5 items-center justify-center rounded-[14px] border border-white/30 bg-linear-to-b from-[#f71e34] to-[#be0a1c] px-4 py-2.5 font-bold text-white transition duration-200 hover:-translate-y-0.5 hover:brightness-105"
         [class.product-card__cta--compact]="compact"
         [class.product-card__cta--listing]="listing"
         [routerLink]="['/products', product.id]"
@@ -62,7 +62,7 @@
       >
       <button
         type="button"
-        class="inline-flex min-w-[130px] items-center justify-center gap-1.5 rounded-[14px] border border-[#171b26]/15 bg-white px-4 py-2.5 font-bold text-[#171b26] transition duration-200 hover:-translate-y-0.5 hover:bg-[#f2f3f7]"
+        class="inline-flex min-w-32.5 items-center justify-center gap-1.5 rounded-[14px] border border-[#171b26]/15 bg-white px-4 py-2.5 font-bold text-[#171b26] transition duration-200 hover:-translate-y-0.5 hover:bg-[#f2f3f7]"
         (click)="addToQuote($event)"
       >
         {{ 'common.addToQuote' | translate }}

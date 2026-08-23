@@ -35,6 +35,8 @@ public class ProductsController : ControllerBase
         pageSize = pageSize is < 1 or > 500 ? 20 : pageSize;
 
         var query = _context.Products
+            .AsNoTracking()
+            .AsSplitQuery()
             .Include(p => p.Images)
             .Include(p => p.Specifications)
             .Include(p => p.Category)
@@ -83,6 +85,8 @@ public class ProductsController : ControllerBase
     public async Task<IActionResult> GetFeatured()
     {
         var products = await _context.Products
+            .AsNoTracking()
+            .AsSplitQuery()
             .Include(p => p.Images)
             .Include(p => p.Specifications)
             .Include(p => p.Category)
@@ -98,6 +102,8 @@ public class ProductsController : ControllerBase
     public async Task<IActionResult> GetOffers()
     {
         var products = await _context.Products
+            .AsNoTracking()
+            .AsSplitQuery()
             .Include(p => p.Images)
             .Include(p => p.Specifications)
             .Include(p => p.Category)
@@ -112,7 +118,10 @@ public class ProductsController : ControllerBase
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
+        // Single-row fetch: one round trip (no AsSplitQuery) is faster here than the
+        // 3 separate round trips AsSplitQuery would issue for Images/Specifications.
         var product = await _context.Products
+            .AsNoTracking()
             .Include(p => p.Images)
             .Include(p => p.Specifications)
             .Include(p => p.Category)
@@ -122,8 +131,25 @@ public class ProductsController : ControllerBase
         if (product is null)
             return NotFound();
 
+        // Reflect the view immediately in the response...
         product.ViewCount++;
-        await _context.SaveChangesAsync();
+
+        // ...and persist it without making the client wait on the write.
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                using var scope = HttpContext.RequestServices.CreateScope();
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                await db.Products
+                    .Where(p => p.Id == id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.ViewCount, p => p.ViewCount + 1));
+            }
+            catch
+            {
+                // Best-effort view count tracking; failures here shouldn't affect the request.
+            }
+        });
 
         return Ok(product);
     }
@@ -131,11 +157,12 @@ public class ProductsController : ControllerBase
     [HttpGet("{id:int}/related")]
     public async Task<IActionResult> GetRelated(int id)
     {
-        var product = await _context.Products.FindAsync(id);
+        var product = await _context.Products.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
         if (product is null)
             return NotFound();
 
         var related = await _context.Products
+            .AsNoTracking()
             .Include(p => p.Images)
             .Include(p => p.Category)
             .Include(p => p.Brand)

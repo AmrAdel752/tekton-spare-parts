@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, inject } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, Validators, FormBuilder } from '@angular/forms';
 import {
   catchError,
@@ -23,6 +23,8 @@ import { ProductSpecification } from '../../core/models/product-specification.mo
 import { CategoryService } from '../../core/services/category.service';
 import { BrandService } from '../../core/services/brand.service';
 import { ProductService } from '../../core/services/product.service';
+import { TranslationService } from '../../core/services/translation.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 interface ImageUploadResult {
   fileName: string;
@@ -33,7 +35,7 @@ interface ImageUploadResult {
 @Component({
   selector: 'app-admin-products',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslatePipe],
   templateUrl: './admin-products.component.html',
   styleUrl: './admin-products.component.scss',
 })
@@ -42,17 +44,19 @@ export class AdminProductsComponent implements OnInit {
   private readonly productService = inject(ProductService);
   private readonly categoryService = inject(CategoryService);
   private readonly brandService = inject(BrandService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly translation = inject(TranslationService);
   private readonly imageUploadTimeoutMs = 45000;
   private readonly imageUploadConcurrency = 3;
 
   @ViewChild('imageFileInput') private imageFileInput?: ElementRef<HTMLInputElement>;
 
   protected readonly imageTypeOptions = [
-    { label: 'Primary', value: ProductImageType.Primary },
-    { label: 'Final', value: ProductImageType.Final },
-    { label: 'Diagram', value: ProductImageType.Diagram },
-    { label: 'Specification', value: ProductImageType.Specification },
-    { label: 'Gallery', value: ProductImageType.Gallery },
+    { labelKey: 'admin.products.imageTypePrimary', value: ProductImageType.Primary },
+    { labelKey: 'admin.products.imageTypeFinal', value: ProductImageType.Final },
+    { labelKey: 'admin.products.imageTypeDiagram', value: ProductImageType.Diagram },
+    { labelKey: 'admin.products.imageTypeSpecification', value: ProductImageType.Specification },
+    { labelKey: 'admin.products.imageTypeGallery', value: ProductImageType.Gallery },
   ];
 
   protected readonly productForm = this.formBuilder.nonNullable.group({
@@ -172,35 +176,39 @@ export class AdminProductsComponent implements OnInit {
     const payload: ProductCreate = this.productForm.getRawValue();
 
     if (!this.selectedProductId) {
-      this.statusMessage = 'Saving product...';
+      this.statusMessage = this.translation.t('admin.products.statusSavingProduct');
 
       this.productService.createProduct(payload).subscribe({
         next: (createdProduct) => {
-          this.statusMessage = 'Product created successfully.';
+          this.statusMessage = this.translation.t('admin.products.statusProductCreated');
           this.isSavingProduct = false;
           this.products = [createdProduct, ...this.products];
           this.editProduct(createdProduct);
+          this.cdr.markForCheck();
         },
         error: () => {
-          this.errorMessage = 'Failed to create product. Please try again.';
+          this.errorMessage = this.translation.t('admin.products.errorCreateProduct');
           this.isSavingProduct = false;
+          this.cdr.markForCheck();
         },
       });
       return;
     }
 
     const productId = this.selectedProductId;
-    this.statusMessage = 'Saving changes...';
+    this.statusMessage = this.translation.t('admin.products.statusSavingChanges');
 
     this.productService.updateProduct(productId, payload).subscribe({
       next: () => {
-        this.statusMessage = 'Product updated successfully.';
+        this.statusMessage = this.translation.t('admin.products.statusProductUpdated');
         this.isSavingProduct = false;
         this.syncProductFromServer(productId);
+        this.cdr.markForCheck();
       },
       error: () => {
-        this.errorMessage = 'Failed to update product. Please try again.';
+        this.errorMessage = this.translation.t('admin.products.errorUpdateProduct');
         this.isSavingProduct = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -210,7 +218,9 @@ export class AdminProductsComponent implements OnInit {
       return;
     }
 
-    const shouldDelete = window.confirm(`Delete "${product.name}"? This action cannot be undone.`);
+    const shouldDelete = window.confirm(
+      this.translation.t('admin.products.confirmDelete', { name: product.name }),
+    );
     if (!shouldDelete) {
       return;
     }
@@ -218,15 +228,17 @@ export class AdminProductsComponent implements OnInit {
     this.clearMessages();
     this.productService.deleteProduct(product.id).subscribe({
       next: () => {
-        this.statusMessage = 'Product deleted successfully.';
+        this.statusMessage = this.translation.t('admin.products.statusProductDeleted');
         const wasSelected = this.selectedProductId === product.id;
         this.products = this.products.filter((item) => item.id !== product.id);
         if (wasSelected) {
           this.startCreateMode();
         }
+        this.cdr.markForCheck();
       },
       error: () => {
-        this.errorMessage = 'Failed to delete product. Please try again.';
+        this.errorMessage = this.translation.t('admin.products.errorDeleteProduct');
+        this.cdr.markForCheck();
       },
     });
   }
@@ -251,8 +263,11 @@ export class AdminProductsComponent implements OnInit {
     const failedFileNames: string[] = [];
     let processedFiles = 0;
 
-    this.imageUploadProgressMessage = `Uploaded 0/${totalFiles}`;
-    this.statusMessage = `Uploading 0/${totalFiles} image(s)...`;
+    this.imageUploadProgressMessage = this.translation.t('admin.products.statusUploadedCount', {
+      done: 0,
+      total: totalFiles,
+    });
+    this.statusMessage = this.translation.t('admin.products.statusUploadingCount', { done: 0, total: totalFiles });
 
     from(filesToUpload)
       .pipe(
@@ -276,8 +291,14 @@ export class AdminProductsComponent implements OnInit {
         ),
         tap((result) => {
           processedFiles += 1;
-          this.imageUploadProgressMessage = `Uploaded ${processedFiles}/${totalFiles}`;
-          this.statusMessage = `Uploading ${processedFiles}/${totalFiles} image(s)...`;
+          this.imageUploadProgressMessage = this.translation.t('admin.products.statusUploadedCount', {
+            done: processedFiles,
+            total: totalFiles,
+          });
+          this.statusMessage = this.translation.t('admin.products.statusUploadingCount', {
+            done: processedFiles,
+            total: totalFiles,
+          });
 
           if (result.isError) {
             failedFileNames.push(result.fileName);
@@ -287,12 +308,15 @@ export class AdminProductsComponent implements OnInit {
           if (result.image) {
             uploadedImages.push(result.image);
           }
+
+          this.cdr.markForCheck();
         }),
         toArray(),
         finalize(() => {
           this.isUploadingImage = false;
           this.imageUploadProgressMessage = '';
           this.resetSelectedImageFiles();
+          this.cdr.markForCheck();
         }),
       )
       .subscribe({
@@ -301,22 +325,27 @@ export class AdminProductsComponent implements OnInit {
           const failedCount = failedFileNames.length;
 
           if (!failedCount) {
-            this.statusMessage =
-              successCount > 1 ? 'Images uploaded successfully.' : 'Image uploaded successfully.';
+            this.statusMessage = this.translation.t(
+              successCount > 1 ? 'admin.products.statusImagesUploaded' : 'admin.products.statusImageUploaded',
+            );
             this.errorMessage = '';
           } else if (successCount) {
-            this.statusMessage = `${successCount} image(s) uploaded successfully.`;
-            this.errorMessage = `${failedCount} file(s) failed to upload. Please retry failed files.`;
+            this.statusMessage = this.translation.t('admin.products.statusImagesUploadedCount', {
+              count: successCount,
+            });
+            this.errorMessage = this.translation.t('admin.products.errorImagesFailedCount', {
+              count: failedCount,
+            });
           } else {
             this.statusMessage = '';
-            this.errorMessage = 'Failed to upload image(s). Check file format and connection.';
+            this.errorMessage = this.translation.t('admin.products.errorUploadImagesFormat');
           }
 
           this.syncProductFromServer(productId);
         },
         error: () => {
           this.statusMessage = '';
-          this.errorMessage = 'Failed to upload image(s). Please try again.';
+          this.errorMessage = this.translation.t('admin.products.errorUploadImages');
           this.syncProductFromServer(productId);
         },
       });
@@ -335,12 +364,14 @@ export class AdminProductsComponent implements OnInit {
     this.productService.updateProductImageType(productId, image.id, nextImageType).subscribe({
       next: () => {
         this.updatingImageIds.delete(image.id);
-        this.statusMessage = 'Image updated successfully.';
+        this.statusMessage = this.translation.t('admin.products.statusImageUpdated');
         this.syncProductFromServer(productId);
+        this.cdr.markForCheck();
       },
       error: () => {
         this.updatingImageIds.delete(image.id);
-        this.errorMessage = 'Failed to update image.';
+        this.errorMessage = this.translation.t('admin.products.errorUpdateImage');
+        this.cdr.markForCheck();
       },
     });
   }
@@ -357,12 +388,14 @@ export class AdminProductsComponent implements OnInit {
     this.productService.deleteProductImage(productId, image.id).subscribe({
       next: () => {
         this.deletingImageIds.delete(image.id);
-        this.statusMessage = 'Image deleted successfully.';
+        this.statusMessage = this.translation.t('admin.products.statusImageDeleted');
         this.syncProductFromServer(productId);
+        this.cdr.markForCheck();
       },
       error: () => {
         this.deletingImageIds.delete(image.id);
-        this.errorMessage = 'Failed to delete image.';
+        this.errorMessage = this.translation.t('admin.products.errorDeleteImage');
+        this.cdr.markForCheck();
       },
     });
   }
@@ -395,15 +428,17 @@ export class AdminProductsComponent implements OnInit {
     if (this.editingSpecificationId) {
       this.productService.updateSpecification(this.editingSpecificationId, payload).subscribe({
         next: () => {
-          this.statusMessage = 'Specification updated successfully.';
+          this.statusMessage = this.translation.t('admin.products.statusSpecUpdated');
           this.isSavingSpecification = false;
           this.editingSpecificationId = null;
           this.specificationForm.reset({ key: '', value: '' });
           this.syncProductFromServer(productId);
+          this.cdr.markForCheck();
         },
         error: () => {
-          this.errorMessage = 'Failed to update specification. Please try again.';
+          this.errorMessage = this.translation.t('admin.products.errorUpdateSpec');
           this.isSavingSpecification = false;
+          this.cdr.markForCheck();
         },
       });
       return;
@@ -411,20 +446,24 @@ export class AdminProductsComponent implements OnInit {
 
     this.productService.addSpecification(productId, payload).subscribe({
       next: () => {
-        this.statusMessage = 'Specification added successfully.';
+        this.statusMessage = this.translation.t('admin.products.statusSpecAdded');
         this.isSavingSpecification = false;
         this.specificationForm.reset({ key: '', value: '' });
         this.syncProductFromServer(productId);
+        this.cdr.markForCheck();
       },
       error: () => {
-        this.errorMessage = 'Failed to add specification. Please try again.';
+        this.errorMessage = this.translation.t('admin.products.errorAddSpec');
         this.isSavingSpecification = false;
+        this.cdr.markForCheck();
       },
     });
   }
 
   protected deleteSpecification(specification: ProductSpecification): void {
-    const shouldDelete = window.confirm(`Delete specification "${specification.key}"?`);
+    const shouldDelete = window.confirm(
+      this.translation.t('admin.products.confirmDeleteSpec', { key: specification.key }),
+    );
     if (!shouldDelete) {
       return;
     }
@@ -433,13 +472,15 @@ export class AdminProductsComponent implements OnInit {
     const productId = this.selectedProductId;
     this.productService.deleteSpecification(specification.id).subscribe({
       next: () => {
-        this.statusMessage = 'Specification deleted successfully.';
+        this.statusMessage = this.translation.t('admin.products.statusSpecDeleted');
         if (productId) {
           this.syncProductFromServer(productId);
         }
+        this.cdr.markForCheck();
       },
       error: () => {
-        this.errorMessage = 'Failed to delete specification. Please try again.';
+        this.errorMessage = this.translation.t('admin.products.errorDeleteSpec');
+        this.cdr.markForCheck();
       },
     });
   }
@@ -463,6 +504,7 @@ export class AdminProductsComponent implements OnInit {
     }).subscribe(({ categories, brands }) => {
       this.categories = categories;
       this.brands = brands;
+      this.cdr.markForCheck();
     });
   }
 
@@ -476,20 +518,24 @@ export class AdminProductsComponent implements OnInit {
 
         const targetId = selectedProductId ?? this.selectedProductId;
         if (!targetId) {
+          this.cdr.markForCheck();
           return;
         }
 
         const matchedProduct = this.products.find((product) => product.id === targetId) ?? null;
         if (!matchedProduct) {
           this.startCreateMode();
+          this.cdr.markForCheck();
           return;
         }
 
         this.editProduct(matchedProduct);
+        this.cdr.markForCheck();
       },
       error: () => {
         this.isLoading = false;
-        this.errorMessage = 'Failed to load products.';
+        this.errorMessage = this.translation.t('admin.products.errorLoadProducts');
+        this.cdr.markForCheck();
       },
     });
   }
@@ -525,11 +571,13 @@ export class AdminProductsComponent implements OnInit {
 
         this.selectedProduct = product;
         this.selectedProductId = product.id;
+        this.cdr.markForCheck();
       },
       error: () => {
         if (!this.errorMessage) {
-          this.errorMessage = 'Change may have saved, but refresh was not completed. Please reload if needed.';
+          this.errorMessage = this.translation.t('admin.products.errorSyncIncomplete');
         }
+        this.cdr.markForCheck();
       },
     });
   }

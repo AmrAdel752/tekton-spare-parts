@@ -4,11 +4,12 @@ import { RouterLink } from '@angular/router';
 import { DashboardSummary } from '../../core/models/auth.model';
 import { DashboardService } from '../../core/services/dashboard.service';
 import { SkeletonComponent } from '../../shared/ui/skeleton/skeleton.component';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-admin-home',
   standalone: true,
-  imports: [RouterLink, SkeletonComponent, DatePipe],
+  imports: [RouterLink, SkeletonComponent, DatePipe, TranslatePipe],
   templateUrl: './admin-home.component.html',
 })
 export class AdminHomeComponent implements OnInit {

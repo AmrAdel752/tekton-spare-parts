@@ -109,7 +109,7 @@
   gap: 0.5rem;
   max-height: 62vh;
   overflow-y: auto;
-  padding-right: 0.2rem;
+  padding-inline-end: 0.2rem;
 }
 
 .product-list__item {
@@ -117,7 +117,7 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 11px;
   background: rgba(255, 255, 255, 0.04);
-  text-align: left;
+  text-align: start;
   padding: 0.72rem;
   color: inherit;
   cursor: pointer;
@@ -258,7 +258,7 @@
 .image-card__delete {
   position: absolute;
   top: 6px;
-  right: 6px;
+  inset-inline-end: 6px;
   width: 22px;
   height: 22px;
   border: 1px solid rgba(243, 26, 51, 0.75);
@@ -327,7 +327,7 @@
 
 .spec-table th,
 .spec-table td {
-  text-align: left;
+  text-align: start;
   padding: 0.6rem 0.7rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   font-size: 0.86rem;

@@ -1,11 +1,5 @@
-.about-page {
-  transition: color 0.24s ease;
-}
-
-:host-context([data-theme='light']) .about-page {
-  color: #1a2a45;
-}
-
-:host-context([data-theme='light']) .about-page p {
-  color: #5c6c86 !important;
+.about-stats,
+.about-story,
+.about-values {
+  transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease;
 }

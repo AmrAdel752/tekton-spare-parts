@@ -1,7 +1,7 @@
-<header class="site-navbar relative z-[150] border-b border-white/10 bg-gradient-to-b from-[#090d18] to-[#080c16]">
-  <nav class="site-navbar__inner relative flex min-h-[84px] w-full items-center gap-8 px-4 py-2 lg:px-10 lg:py-0">
+<header class="site-navbar relative z-150 border-b border-white/10 bg-linear-to-b from-[#090d18] to-[#080c16]">
+  <nav class="site-navbar__inner relative flex min-h-21 w-full items-center gap-8 px-4 py-2 lg:px-10 lg:py-0">
     <a
-      class="h-[52px] w-[220px] shrink-0 overflow-hidden max-[420px]:h-11 max-[420px]:w-[190px]"
+      class="h-13 w-55 shrink-0 overflow-hidden max-[420px]:h-11 max-[420px]:w-47.5"
       routerLink="/"
       aria-label="TEKTON Home"
     >
@@ -19,17 +19,17 @@
       aria-label="Toggle navigation menu"
       (click)="toggleMobileMenu()"
     >
-      <span class="block h-0.5 w-[18px] rounded-full bg-[#f0f3fa]"></span>
-      <span class="mt-1 block h-0.5 w-[18px] rounded-full bg-[#f0f3fa]"></span>
-      <span class="mt-1 block h-0.5 w-[18px] rounded-full bg-[#f0f3fa]"></span>
+      <span class="block h-0.5 w-4.5 rounded-full bg-[#f0f3fa]"></span>
+      <span class="mt-1 block h-0.5 w-4.5 rounded-full bg-[#f0f3fa]"></span>
+      <span class="mt-1 block h-0.5 w-4.5 rounded-full bg-[#f0f3fa]"></span>
     </button>
 
     <div
-      class="site-navbar__panel absolute inset-x-0 top-[calc(100%+1px)] z-[200] hidden flex-col items-stretch gap-3 border-b border-white/10 bg-[rgba(9,12,20,0.98)] p-4 lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:justify-end lg:gap-4 lg:border-0 lg:bg-transparent lg:p-0"
+      class="site-navbar__panel absolute inset-x-0 top-[calc(100%+1px)] z-200 hidden flex-col items-stretch gap-3 border-b border-white/10 bg-[rgba(9,12,20,0.98)] p-4 lg:static lg:flex lg:flex-1 lg:flex-row lg:items-center lg:justify-end lg:gap-4 lg:border-0 lg:bg-transparent lg:p-0"
       [class.hidden]="!isMobileMenuOpen"
       [class.flex]="isMobileMenuOpen"
     >
-      <ul class="site-navbar__links m-0 flex list-none flex-col items-start gap-1 p-0 lg:absolute lg:start-1/2 lg:top-1/2 lg:flex-row lg:items-center lg:gap-9 lg:-translate-y-1/2 lg:rtl:translate-x-1/2 lg:ltr:-translate-x-1/2">
+      <ul class="site-navbar__links m-0 flex list-none flex-col items-start gap-1 p-0 lg:absolute lg:inset-s-1/2 lg:top-1/2 lg:flex-row lg:items-center lg:gap-9 lg:-translate-y-1/2 lg:rtl:translate-x-1/2 lg:ltr:-translate-x-1/2">
         <li>
           <a
             routerLink="/"
@@ -91,7 +91,7 @@
 
       @if (isSearchOpen) {
         <form
-          class="flex items-center gap-2 border-t border-white/10 pt-3 lg:absolute lg:top-full lg:mt-2 lg:w-80 lg:rounded-xl lg:border lg:border-white/15 lg:bg-[#0c1120] lg:p-2 lg:pt-2 lg:end-0 lg:shadow-xl"
+          class="flex items-center gap-2 border-t border-white/10 pt-3 lg:absolute lg:top-full lg:mt-2 lg:w-80 lg:rounded-xl lg:border lg:border-white/15 lg:bg-[#0c1120] lg:p-2 lg:pt-2 lg:inset-e-0 lg:shadow-xl"
           (submit)="submitSearch(); $event.preventDefault()"
         >
           <input
@@ -101,7 +101,7 @@
             name="navSearch"
             class="min-w-0 flex-1 rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white outline-none placeholder:text-white/40 focus:border-white/40"
           />
-          <button type="submit" class="inline-flex h-9 items-center rounded-lg bg-[var(--accent)] px-3 text-sm font-semibold text-white">
+          <button type="submit" class="inline-flex h-9 items-center rounded-lg bg-(--accent) px-3 text-sm font-semibold text-white">
             {{ 'common.submit' | translate }}
           </button>
         </form>
@@ -114,7 +114,7 @@
           [attr.aria-label]="'nav.search' | translate"
           (click)="toggleSearch()"
         >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-[19px] w-[19px]">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-4.75 w-4.75">
             <circle cx="11" cy="11" r="6.4" stroke="currentColor" stroke-width="1.8" />
             <path d="M16 16L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
           </svg>
@@ -126,7 +126,7 @@
           [attr.aria-label]="'nav.wishlist' | translate"
           (click)="closeMobileMenu()"
         >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-[19px] w-[19px]">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-4.75 w-4.75">
             <path
               d="M12 20.5s-7.5-4.6-9.6-9.1C1.1 8.4 2.6 5 6 5c1.9 0 3.4 1.1 4.2 2.4L12 9.8l1.8-2.4C14.6 6.1 16.1 5 18 5c3.4 0 4.9 3.4 3.6 6.4C19.5 15.9 12 20.5 12 20.5z"
               stroke="currentColor"
@@ -134,7 +134,7 @@
             />
           </svg>
           @if (wishlist.count() > 0) {
-            <span class="absolute -top-1 -end-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-bold text-white">
+            <span class="absolute -top-1 -inset-e-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-(--accent) px-1 text-[10px] font-bold text-white">
               {{ wishlist.count() }}
             </span>
           }
@@ -146,13 +146,13 @@
           [attr.aria-label]="'nav.quote' | translate"
           (click)="closeMobileMenu()"
         >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-[19px] w-[19px]">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-4.75 w-4.75">
             <path d="M4 6h16M4 6l1.4 9.4A2 2 0 0 0 7.4 17h9.2a2 2 0 0 0 2-1.6L20 8H6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
             <circle cx="9" cy="20.5" r="1.3" fill="currentColor" />
             <circle cx="16" cy="20.5" r="1.3" fill="currentColor" />
           </svg>
           @if (quoteCart.count() > 0) {
-            <span class="absolute -top-1 -end-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-bold text-white">
+            <span class="absolute -top-1 -inset-e-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-(--accent) px-1 text-[10px] font-bold text-white">
               {{ quoteCart.count() }}
             </span>
           }
@@ -174,7 +174,7 @@
           (click)="toggleTheme()"
         >
           @if (theme.theme() === 'dark') {
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-[18px] w-[18px]">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-4.5 w-4.5">
               <path
                 d="M12 4.8V2.5M12 21.5V19.2M6.91 6.91L5.28 5.28M18.72 18.72L17.09 17.09M4.8 12H2.5M21.5 12H19.2M6.91 17.09L5.28 18.72M18.72 5.28L17.09 6.91"
                 stroke="currentColor"
@@ -184,7 +184,7 @@
               <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8" />
             </svg>
           } @else {
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-[18px] w-[18px]">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-4.5 w-4.5">
               <path
                 d="M20.7 14.2C19.75 17.46 16.74 19.82 13.2 19.82C8.9 19.82 5.4 16.32 5.4 12.02C5.4 8.52 7.71 5.54 10.92 4.56C10.09 5.65 9.6 7 9.6 8.46C9.6 12.02 12.48 14.9 16.04 14.9C17.87 14.9 19.52 14.13 20.7 12.9V14.2Z"
                 fill="currentColor"
@@ -196,7 +196,7 @@
         @if (isAdminLoggedIn) {
           <button
             type="button"
-            class="inline-flex min-h-9 items-center rounded-[10px] border border-[#f31a33]/35 bg-[#f31a33]/12 px-3 text-sm font-semibold text-[#ffd8de] transition-colors hover:bg-[#f31a33]/18"
+            class="admin-logout-btn inline-flex min-h-9 items-center rounded-[10px] border border-[#f31a33]/35 bg-[#f31a33]/12 px-3 text-sm font-semibold text-[#ffd8de] transition-colors hover:bg-[#f31a33]/18"
             (click)="logoutAdmin()"
           >
             {{ 'admin.logout' | translate }}

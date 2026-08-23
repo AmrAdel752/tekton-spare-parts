@@ -39,9 +39,9 @@ export class HomeComponent implements OnInit {
   ];
 
   protected readonly testimonials = [
-    { name: 'Karim S.', role: 'Workshop Owner', quote: 'TEKTON is our first call for genuine parts — fast quotes and the fitment is always spot on.' },
-    { name: 'Nour A.', role: 'Fleet Manager', quote: 'Reliable stock and a sales team that actually knows the part numbers. Big time saver.' },
-    { name: 'Youssef M.', role: 'Garage Technician', quote: 'The catalog is easy to search and the WhatsApp line gets us answers in minutes.' },
+    { nameKey: 'home.testimonial1Name', roleKey: 'home.testimonial1Role', quoteKey: 'home.testimonial1Quote' },
+    { nameKey: 'home.testimonial2Name', roleKey: 'home.testimonial2Role', quoteKey: 'home.testimonial2Quote' },
+    { nameKey: 'home.testimonial3Name', roleKey: 'home.testimonial3Role', quoteKey: 'home.testimonial3Quote' },
   ];
 
   ngOnInit(): void {

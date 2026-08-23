@@ -10,31 +10,31 @@
     <div class="admin-dashboard__layout">
       <aside class="card card--sidebar">
         <div class="card__header">
-          <h2>Products</h2>
+          <h2>{{ 'admin.products.title' | translate }}</h2>
           <button type="button" class="btn btn--primary btn--sm" (click)="startCreateMode()">
-            New Product
+            {{ 'admin.products.newProduct' | translate }}
           </button>
         </div>
         <div class="product-search">
           <input
             type="search"
-            placeholder="Search product..."
+            [placeholder]="'admin.products.searchPlaceholder' | translate"
             [value]="productSearchTerm"
             (input)="onProductSearchInput($event)"
           />
           @if (productSearchTerm) {
             <button type="button" class="btn btn--ghost btn--xs" (click)="clearProductSearch()">
-              Clear
+              {{ 'admin.products.clear' | translate }}
             </button>
           }
         </div>
 
         @if (isLoading) {
-          <p class="card__hint">Loading products...</p>
+          <p class="card__hint">{{ 'admin.products.loading' | translate }}</p>
         } @else if (!products.length) {
-          <p class="card__hint">No products found.</p>
+          <p class="card__hint">{{ 'admin.products.noProducts' | translate }}</p>
         } @else if (!visibleProducts.length) {
-          <p class="card__hint">No products match your search.</p>
+          <p class="card__hint">{{ 'admin.products.noMatch' | translate }}</p>
         } @else {
           <div class="product-list">
             @for (product of visibleProducts; track product.id) {
@@ -45,13 +45,13 @@
                 (click)="editProduct(product)"
               >
                 <p class="product-list__name">{{ product.name }}</p>
-                <p class="product-list__meta">{{ product.productNumber }} - {{ product.category?.name || 'Uncategorized' }}</p>
+                <p class="product-list__meta">{{ product.productNumber }} - {{ product.category?.name || ('admin.products.uncategorized' | translate) }}</p>
                 <div class="product-list__chips">
                   @if (product.isFeatured) {
-                    <span class="chip">Featured</span>
+                    <span class="chip">{{ 'admin.products.featured' | translate }}</span>
                   }
                   @if (product.isOnOffer) {
-                    <span class="chip chip--warn">Offer</span>
+                    <span class="chip chip--warn">{{ 'admin.products.offer' | translate }}</span>
                   }
                 </div>
               </button>
@@ -63,43 +63,43 @@
       <div class="admin-dashboard__content">
         <section class="card">
           <div class="card__header">
-            <h2>{{ isEditingProduct ? 'Edit Product' : 'Create Product' }}</h2>
+            <h2>{{ isEditingProduct ? ('admin.products.editProductTitle' | translate) : ('admin.products.createProductTitle' | translate) }}</h2>
             @if (isEditingProduct && selectedProduct) {
               <button
                 type="button"
                 class="btn btn--danger btn--sm"
                 (click)="deleteProduct(selectedProduct)"
               >
-                Delete Product
+                {{ 'admin.products.deleteProduct' | translate }}
               </button>
             }
           </div>
 
           <form class="form-grid" [formGroup]="productForm" (ngSubmit)="saveProduct()">
             <label class="field">
-              <span>Name (English)</span>
+              <span>{{ 'admin.products.nameEn' | translate }}</span>
               <input type="text" formControlName="name" />
             </label>
 
             <label class="field">
-              <span>Name (Arabic)</span>
+              <span>{{ 'admin.products.nameAr' | translate }}</span>
               <input type="text" formControlName="nameAr" dir="rtl" />
             </label>
 
             <label class="field">
-              <span>Product Number</span>
+              <span>{{ 'admin.products.productNumber' | translate }}</span>
               <input type="text" formControlName="productNumber" />
             </label>
 
             <label class="field">
-              <span>Car Model</span>
+              <span>{{ 'admin.products.carModel' | translate }}</span>
               <input type="text" formControlName="carModel" />
             </label>
 
             <label class="field">
-              <span>Category</span>
+              <span>{{ 'admin.products.category' | translate }}</span>
               <select formControlName="categoryId">
-                <option [ngValue]="null">— None —</option>
+                <option [ngValue]="null">{{ 'admin.products.none' | translate }}</option>
                 @for (category of categories; track category.id) {
                   <option [ngValue]="category.id">{{ category.name }}</option>
                 }
@@ -107,9 +107,9 @@
             </label>
 
             <label class="field">
-              <span>Brand</span>
+              <span>{{ 'admin.products.brand' | translate }}</span>
               <select formControlName="brandId">
-                <option [ngValue]="null">— None —</option>
+                <option [ngValue]="null">{{ 'admin.products.none' | translate }}</option>
                 @for (brand of brands; track brand.id) {
                   <option [ngValue]="brand.id">{{ brand.name }}</option>
                 }
@@ -117,28 +117,28 @@
             </label>
 
             <label class="field field--full">
-              <span>Description (English)</span>
+              <span>{{ 'admin.products.descriptionEn' | translate }}</span>
               <textarea rows="3" formControlName="description"></textarea>
             </label>
 
             <label class="field field--full">
-              <span>Description (Arabic)</span>
+              <span>{{ 'admin.products.descriptionAr' | translate }}</span>
               <textarea rows="3" formControlName="descriptionAr" dir="rtl"></textarea>
             </label>
 
             <div class="form-options field--full">
               <label class="check">
                 <input type="checkbox" formControlName="isFeatured" />
-                Featured Product
+                {{ 'admin.products.featuredProduct' | translate }}
               </label>
               <label class="check">
                 <input type="checkbox" formControlName="isOnOffer" />
-                On Offer
+                {{ 'admin.products.onOfferLabel' | translate }}
               </label>
             </div>
 
             <button type="submit" class="btn btn--primary field--full" [disabled]="isSavingProduct">
-              {{ isSavingProduct ? 'Saving...' : isEditingProduct ? 'Update Product' : 'Create Product' }}
+              {{ isSavingProduct ? ('admin.products.saving' | translate) : isEditingProduct ? ('admin.products.updateProduct' | translate) : ('admin.products.createProduct' | translate) }}
             </button>
           </form>
         </section>
@@ -146,11 +146,11 @@
         @if (hasSelectedProduct && selectedProductId) {
           <section class="card">
             <div class="card__header">
-              <h2>Manage Images</h2>
+              <h2>{{ 'admin.products.manageImages' | translate }}</h2>
             </div>
             <div class="image-toolbar">
               <label class="field">
-                <span>Image Files</span>
+                <span>{{ 'admin.products.imageFiles' | translate }}</span>
                 <input
                   #imageFileInput
                   type="file"
@@ -160,10 +160,10 @@
                 />
               </label>
               <label class="field">
-                <span>Image Type</span>
+                <span>{{ 'admin.products.imageType' | translate }}</span>
                 <select [(ngModel)]="selectedImageType" [ngModelOptions]="{ standalone: true }">
                   @for (option of imageTypeOptions; track option.value) {
-                    <option [ngValue]="option.value">{{ option.label }}</option>
+                    <option [ngValue]="option.value">{{ option.labelKey | translate }}</option>
                   }
                 </select>
               </label>
@@ -173,24 +173,24 @@
                 [disabled]="!selectedImageFiles.length || isUploadingImage"
                 (click)="uploadImages()"
               >
-                {{ isUploadingImage ? 'Uploading...' : 'Upload Images' }}
+                {{ isUploadingImage ? ('admin.products.uploading' | translate) : ('admin.products.uploadImages' | translate) }}
               </button>
             </div>
             @if (selectedImageFiles.length) {
-              <p class="card__hint">{{ selectedImageFiles.length }} file(s) selected.</p>
+              <p class="card__hint">{{ 'admin.products.filesSelected' | translate: { count: selectedImageFiles.length } }}</p>
             }
             @if (isUploadingImage && imageUploadProgressMessage) {
               <p class="card__hint">{{ imageUploadProgressMessage }}</p>
             }
 
-            @if (selectedProduct?.images?.length) {
+            @if (selectedProduct?.images; as images) {
               <div class="image-grid">
-                @for (image of selectedProduct?.images ?? []; track image.id) {
+                @for (image of images; track image.id) {
                   <article class="image-card">
                     <button
                       type="button"
                       class="image-card__delete"
-                      title="Delete image"
+                      [title]="'admin.products.deleteImageTitle' | translate"
                       [disabled]="deletingImageIds.has(image.id)"
                       (click)="deleteImage(image)"
                     >
@@ -204,85 +204,91 @@
                         (ngModelChange)="updateImageType(image, $event)"
                       >
                         @for (option of imageTypeOptions; track option.value) {
-                          <option [ngValue]="option.value">{{ option.label }}</option>
+                          <option [ngValue]="option.value">{{ option.labelKey | translate }}</option>
                         }
                       </select>
                       <span class="image-card__state">
                         @if (updatingImageIds.has(image.id)) {
-                          Saving...
+                          {{ 'admin.products.savingState' | translate }}
                         } @else if (deletingImageIds.has(image.id)) {
-                          Deleting...
+                          {{ 'admin.products.deletingState' | translate }}
                         } @else {
-                          Ready
+                          {{ 'admin.products.ready' | translate }}
                         }
                       </span>
                     </div>
                   </article>
+                } @empty {
+                  <p class="card__hint">{{ 'admin.products.noImages' | translate }}</p>
                 }
               </div>
             } @else {
-              <p class="card__hint">No images uploaded yet.</p>
+              <p class="card__hint">{{ 'admin.products.noImages' | translate }}</p>
             }
           </section>
 
           <section class="card">
             <div class="card__header">
-              <h2>Manage Specifications</h2>
+              <h2>{{ 'admin.products.manageSpecs' | translate }}</h2>
             </div>
 
             <form class="spec-form" [formGroup]="specificationForm" (ngSubmit)="saveSpecification()">
-              <input type="text" placeholder="Key" formControlName="key" />
-              <input type="text" placeholder="Value" formControlName="value" />
+              <input type="text" [placeholder]="'admin.products.specKey' | translate" formControlName="key" />
+              <input type="text" [placeholder]="'admin.products.specValue' | translate" formControlName="value" />
               <button type="submit" class="btn btn--primary" [disabled]="isSavingSpecification">
-                {{ isSavingSpecification ? 'Saving...' : editingSpecificationId ? 'Update' : 'Add' }}
+                {{ isSavingSpecification ? ('admin.products.saving' | translate) : editingSpecificationId ? ('common.update' | translate) : ('admin.products.add' | translate) }}
               </button>
               @if (editingSpecificationId) {
                 <button type="button" class="btn btn--ghost" (click)="cancelSpecificationEdit()">
-                  Cancel
+                  {{ 'common.cancel' | translate }}
                 </button>
               }
             </form>
 
-            @if (selectedProduct?.specifications?.length) {
-              <div class="spec-table-wrap">
-                <table class="spec-table">
-                  <thead>
-                    <tr>
-                      <th>Key</th>
-                      <th>Value</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (specification of selectedProduct?.specifications ?? []; track specification.id) {
+            @if (selectedProduct?.specifications; as specifications) {
+              @if (specifications.length) {
+                <div class="spec-table-wrap">
+                  <table class="spec-table">
+                    <thead>
                       <tr>
-                        <td>{{ specification.key }}</td>
-                        <td>{{ specification.value }}</td>
-                        <td>
-                          <div class="table-actions">
-                            <button
-                              type="button"
-                              class="btn btn--ghost btn--xs"
-                              (click)="editSpecification(specification)"
-                            >
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              class="btn btn--danger btn--xs"
-                              (click)="deleteSpecification(specification)"
-                            >
-                              Delete
-                            </button>
-                          </div>
-                        </td>
+                        <th>{{ 'admin.products.specKey' | translate }}</th>
+                        <th>{{ 'admin.products.specValue' | translate }}</th>
+                        <th>{{ 'admin.products.tableActions' | translate }}</th>
                       </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      @for (specification of specifications; track specification.id) {
+                        <tr>
+                          <td>{{ specification.key }}</td>
+                          <td>{{ specification.value }}</td>
+                          <td>
+                            <div class="table-actions">
+                              <button
+                                type="button"
+                                class="btn btn--ghost btn--xs"
+                                (click)="editSpecification(specification)"
+                              >
+                                {{ 'common.edit' | translate }}
+                              </button>
+                              <button
+                                type="button"
+                                class="btn btn--danger btn--xs"
+                                (click)="deleteSpecification(specification)"
+                              >
+                                {{ 'common.delete' | translate }}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <p class="card__hint">{{ 'admin.products.noSpecs' | translate }}</p>
+              }
             } @else {
-              <p class="card__hint">No specifications yet.</p>
+              <p class="card__hint">{{ 'admin.products.noSpecs' | translate }}</p>
             }
           </section>
         }

@@ -3,17 +3,20 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Category } from '../../core/models/category.model';
 import { CategoryService } from '../../core/services/category.service';
 import { ToastService } from '../../core/services/toast.service';
+import { TranslationService } from '../../core/services/translation.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-admin-categories',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TranslatePipe],
   templateUrl: './admin-categories.component.html',
 })
 export class AdminCategoriesComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly categoryService = inject(CategoryService);
   private readonly toastService = inject(ToastService);
+  private readonly translation = inject(TranslationService);
 
   protected readonly categories = signal<Category[]>([]);
   protected editingId = signal<number | null>(null);
@@ -57,7 +60,9 @@ export class AdminCategoriesComponent implements OnInit {
     const payload = this.form.getRawValue();
     const editingId = this.editingId();
     const onSaved = (): void => {
-      this.toastService.success(editingId ? 'Category updated.' : 'Category created.');
+      this.toastService.success(
+        this.translation.t(editingId ? 'admin.categories.toastUpdated' : 'admin.categories.toastCreated'),
+      );
       this.cancelEdit();
       this.load();
     };
@@ -70,13 +75,14 @@ export class AdminCategoriesComponent implements OnInit {
   }
 
   protected delete(category: Category): void {
-    if (typeof window !== 'undefined' && !window.confirm(`Delete "${category.name}"?`)) {
+    const confirmMessage = this.translation.t('admin.categories.confirmDelete', { name: category.name });
+    if (typeof window !== 'undefined' && !window.confirm(confirmMessage)) {
       return;
     }
 
     this.categoryService.delete(category.id).subscribe({
       next: () => {
-        this.toastService.success('Category deleted.');
+        this.toastService.success(this.translation.t('admin.categories.toastDeleted'));
         this.load();
       },
     });

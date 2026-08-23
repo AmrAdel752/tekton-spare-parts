@@ -34,15 +34,16 @@ export class ProductDetailsComponent implements OnInit {
   protected readonly compare = inject(CompareService);
   protected readonly translation = inject(TranslationService);
 
-  protected readonly whatsappNumber = '886974142043';
+  // Placeholder contact number — replace with the real business WhatsApp line before launch.
+  protected readonly whatsappNumber = '15550100100';
 
-  protected product: Product | null = null;
+  protected product = signal<Product | null>(null);
   protected activeImage = signal('');
-  protected galleryImages: ProductImage[] = [];
-  protected allImages: ProductImage[] = [];
+  protected galleryImages = signal<ProductImage[]>([]);
+  protected allImages = signal<ProductImage[]>([]);
   protected relatedProducts = signal<Product[]>([]);
-  protected isLoading = true;
-  protected hasError = false;
+  protected isLoading = signal(true);
+  protected hasError = signal(false);
   protected activeTab = signal<DetailsTab>('description');
   protected quantity = signal(1);
 
@@ -50,8 +51,8 @@ export class ProductDetailsComponent implements OnInit {
     this.route.paramMap.subscribe((params) => {
       const id = Number(params.get('id'));
       if (!id) {
-        this.hasError = true;
-        this.isLoading = false;
+        this.hasError.set(true);
+        this.isLoading.set(false);
         return;
       }
 
@@ -60,11 +61,13 @@ export class ProductDetailsComponent implements OnInit {
   }
 
   protected get displayName(): string {
-    return this.product ? this.productService.displayName(this.product, this.translation.lang()) : '';
+    const product = this.product();
+    return product ? this.productService.displayName(product, this.translation.lang()) : '';
   }
 
   protected get displayDescription(): string {
-    return this.product ? this.productService.displayDescription(this.product, this.translation.lang()) : '';
+    const product = this.product();
+    return product ? this.productService.displayDescription(product, this.translation.lang()) : '';
   }
 
   protected getImageUrl(imageUrl: string): string {
@@ -84,48 +87,53 @@ export class ProductDetailsComponent implements OnInit {
   }
 
   protected addToQuote(): void {
-    if (!this.product) {
+    const product = this.product();
+    if (!product) {
       return;
     }
-    this.quoteCart.add(this.product, this.quantity());
+    this.quoteCart.add(product, this.quantity());
     this.toastService.success(this.translation.t('common.addedToQuote'));
   }
 
   protected toggleWishlist(): void {
-    if (this.product) {
-      this.wishlist.toggle(this.product);
+    const product = this.product();
+    if (product) {
+      this.wishlist.toggle(product);
     }
   }
 
   protected toggleCompare(): void {
-    if (!this.product) {
+    const product = this.product();
+    if (!product) {
       return;
     }
-    const added = this.compare.toggle(this.product);
+    const added = this.compare.toggle(product);
     if (!added) {
       this.toastService.info(this.translation.t('compare.addMore'));
     }
   }
 
   protected get whatsappLink(): string {
-    if (!this.product) {
+    const product = this.product();
+    if (!product) {
       return `https://wa.me/${this.whatsappNumber}`;
     }
 
     const text = encodeURIComponent(
-      `Hello TEKTON, I'm interested in "${this.product.name}" (Part #${this.product.productNumber}). Could you share price and availability?`,
+      `Hello TEKTON, I'm interested in "${product.name}" (Part #${product.productNumber}). Could you share price and availability?`,
     );
     return `https://wa.me/${this.whatsappNumber}?text=${text}`;
   }
 
   protected shareProduct(): void {
-    if (typeof navigator === 'undefined' || !this.product) {
+    const product = this.product();
+    if (typeof navigator === 'undefined' || !product) {
       return;
     }
 
     const shareData = {
-      title: this.product.name,
-      text: `${this.product.name} — TEKTON genuine spare parts`,
+      title: product.name,
+      text: `${product.name} — TEKTON genuine spare parts`,
       url: typeof window !== 'undefined' ? window.location.href : '',
     };
 
@@ -140,14 +148,14 @@ export class ProductDetailsComponent implements OnInit {
   }
 
   private loadProduct(id: number): void {
-    this.isLoading = true;
-    this.hasError = false;
+    this.isLoading.set(true);
+    this.hasError.set(false);
 
     this.productService.getProductById(id).pipe(timeout(10000)).subscribe({
       next: (product) => this.bindProduct(product),
       error: () => {
-        this.hasError = true;
-        this.isLoading = false;
+        this.hasError.set(true);
+        this.isLoading.set(false);
       },
     });
   }
@@ -159,14 +167,14 @@ export class ProductDetailsComponent implements OnInit {
       specifications: Array.isArray(product.specifications) ? product.specifications : [],
     };
 
-    this.product = normalizedProduct;
+    this.product.set(normalizedProduct);
     this.quantity.set(1);
     this.activeImage.set(this.productService.getPrimaryImage(normalizedProduct));
-    this.allImages = normalizedProduct.images;
-    this.galleryImages = normalizedProduct.images.filter(
-      (image) => image.imageType !== ProductImageType.Specification,
+    this.allImages.set(normalizedProduct.images);
+    this.galleryImages.set(
+      normalizedProduct.images.filter((image) => image.imageType !== ProductImageType.Specification),
     );
-    this.isLoading = false;
+    this.isLoading.set(false);
 
     this.productService.getRelatedProducts(normalizedProduct.id).subscribe({
       next: (related) => this.relatedProducts.set(related),

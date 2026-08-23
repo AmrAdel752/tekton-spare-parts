@@ -3,21 +3,21 @@
     src="assets/images/hero.png"
     alt=""
     aria-hidden="true"
-    class="pointer-events-none absolute inset-0 h-full w-full object-contain object-right"
+    class="pointer-events-none absolute inset-0 h-full w-full object-contain ltr:object-right rtl:object-left"
   />
-  <div class="absolute inset-0 z-[1] bg-[linear-gradient(90deg,rgba(4,10,30,0.9)_0%,rgba(4,10,30,0.83)_30%,rgba(4,10,30,0.6)_52%,rgba(4,10,30,0.24)_72%,rgba(4,10,30,0.08)_100%)] max-sm:bg-[linear-gradient(180deg,rgba(4,10,30,0.9)_0%,rgba(4,10,30,0.8)_50%,rgba(4,10,30,0.5)_100%)]"></div>
-  <div class="absolute inset-0 z-[1] bg-[linear-gradient(180deg,rgba(7,10,18,0.12)_0%,rgba(7,10,18,0.32)_100%)]"></div>
+  <div class="absolute inset-0 z-1 ltr:bg-[linear-gradient(90deg,rgba(4,10,30,0.9)_0%,rgba(4,10,30,0.83)_30%,rgba(4,10,30,0.6)_52%,rgba(4,10,30,0.24)_72%,rgba(4,10,30,0.08)_100%)] rtl:bg-[linear-gradient(270deg,rgba(4,10,30,0.9)_0%,rgba(4,10,30,0.83)_30%,rgba(4,10,30,0.6)_52%,rgba(4,10,30,0.24)_72%,rgba(4,10,30,0.08)_100%)] max-sm:bg-[linear-gradient(180deg,rgba(4,10,30,0.9)_0%,rgba(4,10,30,0.8)_50%,rgba(4,10,30,0.5)_100%)]"></div>
+  <div class="absolute inset-0 z-1 bg-[linear-gradient(180deg,rgba(7,10,18,0.12)_0%,rgba(7,10,18,0.32)_100%)]"></div>
 
-  <div class="relative z-[2] mx-auto flex min-h-[calc(100vh-84px)] w-full max-w-[1460px] items-center px-[clamp(1rem,5.6vw,10rem)] pb-10 pt-8 max-[980px]:min-h-[calc(100vh-72px)] max-[980px]:px-6 max-[980px]:pb-8 max-[980px]:pt-8 max-sm:min-h-[calc(100vh-72px)] max-sm:px-4 max-sm:pb-7 max-sm:pt-7">
-    <div class="max-w-[620px] max-[980px]:max-w-[520px] max-sm:max-w-full">
-      <h1 class="m-0 text-[clamp(2.6rem,4.5vw,5rem)] font-bold leading-[1.03] tracking-[-0.02em] text-[#edf2fb] max-sm:max-w-[330px] max-sm:leading-[1.06]">
+  <div class="relative z-2 mx-auto flex min-h-[calc(100vh-84px)] w-full max-w-365 items-center px-[clamp(1rem,5.6vw,10rem)] pb-10 pt-8 max-[980px]:min-h-[calc(100vh-72px)] max-[980px]:px-6 max-[980px]:pb-8 max-[980px]:pt-8 max-sm:min-h-[calc(100vh-72px)] max-sm:px-4 max-sm:pb-7 max-sm:pt-7">
+    <div class="max-w-155 max-[980px]:max-w-130 max-sm:max-w-full">
+      <h1 class="m-0 text-[clamp(2.6rem,4.5vw,5rem)] font-bold leading-[1.03] tracking-[-0.02em] text-[#edf2fb] max-sm:max-w-82.5 max-sm:leading-[1.06]">
         {{ 'hero.title' | translate }}
       </h1>
-      <p class="mb-8 mt-6 max-w-[610px] text-[clamp(1.05rem,1.35vw,2rem)] leading-[1.38] text-[#e3e9f6] max-[980px]:max-w-[520px] max-sm:mb-6 max-sm:mt-4 max-sm:max-w-full">
+      <p class="mb-8 mt-6 max-w-152.5 text-[clamp(1.05rem,1.35vw,2rem)] leading-[1.38] text-[#e3e9f6] max-[980px]:max-w-130 max-sm:mb-6 max-sm:mt-4 max-sm:max-w-full">
         {{ 'hero.subtitle' | translate }}
       </p>
       <a
-        class="inline-flex min-h-[66px] min-w-[214px] items-center justify-center rounded-[16px] bg-gradient-to-b from-[#ff2542] to-[#bb0d1f] px-9 text-[clamp(1.15rem,1.45vw,2rem)] font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 max-sm:min-h-[56px] max-sm:min-w-[180px] max-sm:px-6"
+        class="inline-flex min-h-16.5 min-w-53.5 items-center justify-center rounded-2xl bg-linear-to-b from-[#ff2542] to-[#bb0d1f] px-9 text-[clamp(1.15rem,1.45vw,2rem)] font-extrabold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 max-sm:min-h-14 max-sm:min-w-45 max-sm:px-6"
         routerLink="/products"
       >
         {{ 'hero.cta' | translate }}
@@ -36,13 +36,13 @@
 </section>
 
 <section class="home-featured border-y border-[#e5e7ee] bg-[#f1f2f6] text-[#121520]">
-  <div class="mx-auto w-[92%] max-w-[1140px] py-10 max-sm:py-8">
+  <div class="mx-auto w-[92%] max-w-285 py-10 max-sm:py-8">
     <div class="mb-6 text-center">
       <h2 class="m-0 text-[clamp(2rem,3vw,3rem)] font-extrabold">{{ 'home.bestParts' | translate }}</h2>
     </div>
 
     @if (isLoading()) {
-      <div class="mx-auto grid max-w-[1120px] grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="mx-auto grid max-w-280 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @for (skeleton of [1,2,3]; track skeleton) {
           <app-skeleton height="320px" />
         }
@@ -52,7 +52,7 @@
     } @else if (!featuredProducts().length) {
       <app-empty-state icon="📦" [title]="'common.noResults' | translate" />
     } @else {
-      <div class="mx-auto grid max-w-[1120px] grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="mx-auto grid max-w-280 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         @for (product of featuredProducts(); track product.id) {
           <app-product-card [product]="product" [compact]="true" />
         }
@@ -62,13 +62,13 @@
 </section>
 
 <section class="home-why bg-[#f7f8fb] py-10 text-[#11131c] max-sm:py-8">
-  <div class="mx-auto w-[92%] max-w-[1140px] text-center">
+  <div class="mx-auto w-[92%] max-w-285 text-center">
     <h2 class="m-0 text-[clamp(2rem,4.1vw,3.2rem)] font-bold">{{ 'home.whyChoose' | translate }}</h2>
     <p class="mb-8 mt-3 text-[#6f7685]">{{ 'home.whySubtitle' | translate }}</p>
 
     <div class="grid grid-cols-1 gap-4 min-[640px]:grid-cols-2 lg:grid-cols-4 lg:gap-3">
       <article class="border border-[#e3e5ec] bg-white/40 p-4 text-left lg:border-0 lg:border-r lg:border-[#e1e5ee] lg:bg-transparent lg:p-3 lg:last:border-r-0">
-        <span class="mb-3 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[#e5e8ef] text-[#dd1024]">
+        <span class="mb-3 inline-flex h-11.5 w-11.5 items-center justify-center rounded-full border border-[#e5e8ef] text-[#dd1024]">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-6 w-6">
             <path d="M12 3L20 6V12C20 16.8 16.9 20.9 12 22C7.1 20.9 4 16.8 4 12V6L12 3Z" stroke="currentColor" stroke-width="1.8" />
             <path d="M9 12.2L11.2 14.4L15.4 10.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -79,7 +79,7 @@
       </article>
 
       <article class="border border-[#e3e5ec] bg-white/40 p-4 text-left lg:border-0 lg:border-r lg:border-[#e1e5ee] lg:bg-transparent lg:p-3 lg:last:border-r-0">
-        <span class="mb-3 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[#e5e8ef] text-[#dd1024]">
+        <span class="mb-3 inline-flex h-11.5 w-11.5 items-center justify-center rounded-full border border-[#e5e8ef] text-[#dd1024]">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-6 w-6">
             <path d="M12 3L20 6V12C20 16.8 16.9 20.9 12 22C7.1 20.9 4 16.8 4 12V6L12 3Z" stroke="currentColor" stroke-width="1.8" />
             <path d="M9 12.2L11.2 14.4L15.4 10.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -90,7 +90,7 @@
       </article>
 
       <article class="border border-[#e3e5ec] bg-white/40 p-4 text-left lg:border-0 lg:border-r lg:border-[#e1e5ee] lg:bg-transparent lg:p-3 lg:last:border-r-0">
-        <span class="mb-3 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[#e5e8ef] text-[#dd1024]">
+        <span class="mb-3 inline-flex h-11.5 w-11.5 items-center justify-center rounded-full border border-[#e5e8ef] text-[#dd1024]">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-6 w-6">
             <path d="M3 14H13L16 17H21V10H16L13 7H3V14Z" stroke="currentColor" stroke-width="1.8" />
             <circle cx="8" cy="17" r="2" stroke="currentColor" stroke-width="1.8" />
@@ -102,7 +102,7 @@
       </article>
 
       <article class="border border-[#e3e5ec] bg-white/40 p-4 text-left lg:border-0 lg:bg-transparent lg:p-3">
-        <span class="mb-3 inline-flex h-[46px] w-[46px] items-center justify-center rounded-full border border-[#e5e8ef] text-[#dd1024]">
+        <span class="mb-3 inline-flex h-11.5 w-11.5 items-center justify-center rounded-full border border-[#e5e8ef] text-[#dd1024]">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" class="h-6 w-6">
             <path d="M4 12A8 8 0 0 1 20 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
             <path d="M5 12V16.5C5 17.3 5.7 18 6.5 18H8V12H5Z" stroke="currentColor" stroke-width="1.8" />
@@ -117,34 +117,34 @@
 </section>
 
 <section class="home-brands bg-[#f7f8fb] pb-11 pt-3 text-[#11131c]">
-  <div class="mx-auto w-[92%] max-w-[1140px]">
+  <div class="mx-auto w-[92%] max-w-285">
     <h2 class="mb-4 text-center text-[clamp(1.7rem,3.5vw,2.4rem)] font-bold">{{ 'home.trustedBrands' | translate }}</h2>
     <app-brand-carousel />
   </div>
 </section>
 
 <section class="home-testimonials bg-[#0b0f1a] py-12 text-white">
-  <div class="mx-auto w-[92%] max-w-[1140px]">
+  <div class="mx-auto w-[92%] max-w-285">
     <div class="mb-8 text-center">
       <h2 class="m-0 text-[clamp(1.8rem,3.4vw,2.6rem)] font-bold">{{ 'home.testimonialsTitle' | translate }}</h2>
       <p class="mt-3 text-[#9aa1b3]">{{ 'home.testimonialsSubtitle' | translate }}</p>
     </div>
 
     <div class="grid gap-5 md:grid-cols-3">
-      @for (testimonial of testimonials; track testimonial.name) {
+      @for (testimonial of testimonials; track testimonial.nameKey) {
         <article class="rounded-2xl border border-white/10 bg-white/5 p-5">
           <p class="m-0 text-amber-400">★★★★★</p>
-          <p class="mt-3 leading-relaxed text-[#d5d9e3]">"{{ testimonial.quote }}"</p>
-          <p class="mt-4 mb-0 font-bold text-white">{{ testimonial.name }}</p>
-          <p class="m-0 text-xs text-[#9aa1b3]">{{ testimonial.role }}</p>
+          <p class="mt-3 leading-relaxed text-[#d5d9e3]">"{{ testimonial.quoteKey | translate }}"</p>
+          <p class="mt-4 mb-0 font-bold text-white">{{ testimonial.nameKey | translate }}</p>
+          <p class="m-0 text-xs text-[#9aa1b3]">{{ testimonial.roleKey | translate }}</p>
         </article>
       }
     </div>
   </div>
 </section>
 
-<section class="home-cta bg-gradient-to-br from-[#c80e20] to-[#7a0912] py-12 text-center text-white">
-  <div class="mx-auto w-[92%] max-w-[720px]">
+<section class="home-cta bg-linear-to-br from-[#c80e20] to-[#7a0912] py-12 text-center text-white">
+  <div class="mx-auto w-[92%] max-w-180">
     <h2 class="m-0 text-[clamp(1.8rem,3.4vw,2.6rem)] font-bold">{{ 'home.ctaTitle' | translate }}</h2>
     <p class="mt-3 text-white/85">{{ 'home.ctaSubtitle' | translate }}</p>
     <a routerLink="/products" class="mt-6 inline-flex rounded-xl bg-white px-7 py-3 font-bold text-[#c80e20] transition hover:-translate-y-0.5">

@@ -5,7 +5,7 @@ import { Component, Input } from '@angular/core';
   standalone: true,
   template: `
     <span
-      class="block animate-pulse rounded-[var(--radius,10px)] bg-[var(--app-card-bg-strong)]"
+      class="block animate-pulse rounded-[var(--radius,10px)] bg-(--app-card-bg-strong)"
       [style.width]="width"
       [style.height]="height"
     ></span>

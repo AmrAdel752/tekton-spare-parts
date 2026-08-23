@@ -4,17 +4,20 @@ import { Brand } from '../../core/models/brand.model';
 import { BrandService } from '../../core/services/brand.service';
 import { ProductService } from '../../core/services/product.service';
 import { ToastService } from '../../core/services/toast.service';
+import { TranslationService } from '../../core/services/translation.service';
+import { TranslatePipe } from '../../core/pipes/translate.pipe';
 
 @Component({
   selector: 'app-admin-brands',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TranslatePipe],
   templateUrl: './admin-brands.component.html',
 })
 export class AdminBrandsComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly brandService = inject(BrandService);
   private readonly toastService = inject(ToastService);
+  private readonly translation = inject(TranslationService);
   protected readonly productService = inject(ProductService);
 
   protected readonly brands = signal<Brand[]>([]);
@@ -52,7 +55,9 @@ export class AdminBrandsComponent implements OnInit {
     const payload = this.form.getRawValue();
     const editingId = this.editingId();
     const onSaved = (): void => {
-      this.toastService.success(editingId ? 'Brand updated.' : 'Brand created.');
+      this.toastService.success(
+        this.translation.t(editingId ? 'admin.brands.toastUpdated' : 'admin.brands.toastCreated'),
+      );
       this.cancelEdit();
       this.load();
     };
@@ -72,20 +77,21 @@ export class AdminBrandsComponent implements OnInit {
 
     this.brandService.uploadLogo(brand.id, file).subscribe({
       next: () => {
-        this.toastService.success('Logo updated.');
+        this.toastService.success(this.translation.t('admin.brands.toastLogoUpdated'));
         this.load();
       },
     });
   }
 
   protected delete(brand: Brand): void {
-    if (typeof window !== 'undefined' && !window.confirm(`Delete "${brand.name}"?`)) {
+    const confirmMessage = this.translation.t('admin.brands.confirmDelete', { name: brand.name });
+    if (typeof window !== 'undefined' && !window.confirm(confirmMessage)) {
       return;
     }
 
     this.brandService.delete(brand.id).subscribe({
       next: () => {
-        this.toastService.success('Brand deleted.');
+        this.toastService.success(this.translation.t('admin.brands.toastDeleted'));
         this.load();
       },
     });
