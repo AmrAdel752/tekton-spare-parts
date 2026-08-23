@@ -1,8 +1,8 @@
 {
-  "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist/tekton-frontend/browser",
+  "cleanUrls": true,
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/(.*)", "destination": "/" }
   ]
 }
